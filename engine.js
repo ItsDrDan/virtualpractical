@@ -122,11 +122,18 @@
   const SALT = 'drdan-exp5i-v1';
   function b64e(s) { return typeof btoa === 'function' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64'); }
   function b64d(s) { return typeof atob === 'function' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8'); }
-  function packRecord(rec) { const j = JSON.stringify(rec); const h = fnv(SALT + j).toString(36); return 'EXP5I-RECORD:' + b64e(j) + ':' + h; }
+  // Records and saved progress are scrambled (keyed XOR, then base64) so a base64 decoder shows nothing readable.
+  // Records made before this change (plain base64 JSON) still open.
+  function scr(str) { const r = rng(fnv(SALT + ':x')); let o = ''; for (let i = 0; i < str.length; i++) o += String.fromCharCode(str.charCodeAt(i) ^ (Math.floor(r() * 256) & 0xff)); return o; }
+  function hide(j) { const x = scr(unescape(encodeURIComponent(j))); return '~' + (typeof btoa === 'function' ? btoa(x) : Buffer.from(x, 'latin1').toString('base64')); }
+  function show(t) { return t[0] === '~' ? decodeURIComponent(escape(scr(typeof atob === 'function' ? atob(t.slice(1)) : Buffer.from(t.slice(1), 'base64').toString('latin1')))) : b64d(t); }
+  function packRecord(rec) { const j = JSON.stringify(rec); const h = fnv(SALT + j).toString(36); return 'EXP5I-RECORD:' + hide(j) + ':' + h; }
+  function packStore(o) { return hide(JSON.stringify(o)); }
+  function unpackStore(t) { if (!t) return null; t = String(t); return JSON.parse(t[0] === '{' ? t : show(t)); }
   function unpackRecord(txt) {
-    const m = String(txt || '').replace(/\s+/g, '').match(/EXP5I-RECORD:([A-Za-z0-9+/=]+):([0-9a-z]+)/);
+    const m = String(txt || '').replace(/\s+/g, '').match(/EXP5I-RECORD:(~?[A-Za-z0-9+/=]+):([0-9a-z]+)/);
     if (!m) return { error: 'No lab record found. It starts with EXP5I-RECORD:' };
-    let j; try { j = b64d(m[1]); } catch (e) { return { error: 'The record is damaged (could not decode).' }; }
+    let j; try { j = show(m[1]); } catch (e) { return { error: 'The record is damaged (could not decode).' }; }
     let rec; try { rec = JSON.parse(j); } catch (e) { return { error: 'The record is damaged (bad data).' }; }
     return { rec, intact: fnv(SALT + j).toString(36) === m[2] };
   }
@@ -186,6 +193,6 @@
   function grade(rec, truth) { const p1 = gradePart(1, rec, truth), p2 = gradePart(2, rec, truth); const raw = p1.score + p2.score; return { p1, p2, raw: +raw.toFixed(2), scaled60: +(raw / 90 * 60).toFixed(1) }; }
 
   const api = { MM, DROP, HALF, STREAM, plateSet, rng, fnv, makeCode, readCode, normCode, newFlask, step, addTitrant, look, idealVolume, volL,
-    GCRIT, mean, sd, grubbs, round1sf, reportPair, molarityFor, percentFor, packRecord, unpackRecord, gradePart, grade, BANDS };
+    GCRIT, mean, sd, grubbs, round1sf, reportPair, molarityFor, percentFor, packRecord, unpackRecord, packStore, unpackStore, gradePart, grade, BANDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Exp5i = api;
 })(typeof window !== 'undefined' ? window : globalThis);

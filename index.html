@@ -241,7 +241,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 </div>
 
-<script src="engine.js?v=20261127b"></script>
+<script src="engine.js?v=20261127c"></script>
 <script>
 (function(){
 'use strict';
@@ -260,9 +260,9 @@ function fresh(){ return {v:1, name:'', code:'', started:Date.now(), seconds:0, 
   parts:{1:{trials:[], results:null, locked:false}, 2:{trials:[], results:null, locked:false}},
   unknownLeft:3.20, moreUnknown:0, hints:{1:0,2:0,P:0}, post:{}, cleanup:null, practiceSeconds:0, log:[],
   gradedStartAt:null, gradedEndAt:null, timeUp:false, tourDone:false, email:'', sent:null }; }
-let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+let S; try { S = E.unpackStore(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
 if (!S.v) S = fresh();
-let saveT = 0; function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let saveT = 0; function save(){ try { localStorage.setItem(KEY, E.packStore(S)); } catch(e){} }
 function log(msg){ S.log.push([Math.round(S.seconds), msg]); if (S.log.length > 400) S.log.shift(); }
 const truth = () => E.readCode(S.code);
 const limitMin = () => { const t = truth(); return t && !t.practice ? (t.mins || 0) : 0; };
