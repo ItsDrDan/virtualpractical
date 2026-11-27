@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp 5i Virtual Lab Practical: Redox Titration</title>
+<meta name="description" content="CHEM 1A make-up lab practical: standardize KMnO4 with sodium oxalate and find the percent sodium oxalate in an unknown.">
+<style>
+:root{--coral:#e0675a;--blue:#3b82f6;--teal:#14b8a6;--ink:#1f2937;--muted:#5b6474;--card:#fff;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--violet:#7c3aed}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fdf2f8 0%,#eef2ff 45%,#ecfeff 100%);min-height:100vh;line-height:1.45}
+.app{max-width:1180px;margin:0 auto;padding:14px}
+button,input,select{font:inherit;font-size:16px}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border-radius:22px;padding:18px 22px;box-shadow:0 8px 30px rgba(31,41,55,.08)}
+.badge{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+h1{margin:4px 0 2px;font-size:clamp(24px,4.4vw,38px);line-height:1.1}
+h1 .a{color:var(--coral)} h1 .b{background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;color:var(--muted)}
+.logo{flex:0 0 auto;width:92px;height:92px}
+.card{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 8px 30px rgba(31,41,55,.07);margin-top:14px}
+details.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.how ul{margin:4px 0 6px;padding-left:20px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid transparent;border-radius:18px;padding:12px 14px;background:var(--c,#f5f3ff);cursor:pointer;min-height:72px;color:var(--ink)}
+.mode:hover{border-color:rgba(0,0,0,.08)} .mode[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.mode .ic{font-size:26px;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
+.mode b{display:block} .mode small{color:var(--muted)}
+.mode[disabled]{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+input[type=text],input[type=number],input:not([type]),select{min-height:44px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+input.num{width:9.5em}
+.btn{min-height:46px;border:0;border-radius:14px;padding:10px 16px;font-weight:700;cursor:pointer;background:#eef2ff;color:#1e3a8a;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.btn.primary{background:linear-gradient(180deg,#4f8df7,#2f6fe0);color:#fff;box-shadow:0 4px 0 #1f4fb0}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #1f4fb0}
+.btn.hint{background:#fef3c7;color:#78350f} .btn.lav{background:#ede9fe;color:#4c1d95} .btn.red{background:#fee2e2;color:#7f1d1d} .btn.green{background:#dcfce7;color:#14532d}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.mode:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.lab .bench{order:1} .lab .panel{order:2}
+@media (max-width:860px){.lab{grid-template-columns:1fr}.lab .panel{order:1}.lab .bench{order:2}.hero .logo{width:64px;height:64px}}
+@media (max-width:860px){.stn .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.stn .row .btn{width:100%;padding:8px 8px;font-size:15px;min-height:46px}.stn .row label.f{grid-column:1/-1}.stn .row label.f input{width:100%}.g{padding:4px 6px}.g b{font-size:16px}.tab{font-size:15px;padding:4px}.panel.card{padding:12px}.obs{margin:8px 0;font-size:15px}}
+.bench svg{width:100%;height:auto;display:block;border-radius:18px;background:linear-gradient(180deg,#f8fafc,#eef2f7)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{flex:1 1 0;min-height:46px;border-radius:14px;border:2px solid #e5e7eb;background:#fff;font-weight:700;cursor:pointer;color:var(--ink);padding:6px 8px}
+.tab[aria-selected=true]{background:#f5f3ff;border-color:var(--violet)}
+.stn{display:none}.stn.on{display:block}
+.stn .row{margin:6px 0}
+.obs{border-left:6px solid #a78bfa;background:#faf5ff;border-radius:12px;padding:10px 12px;margin:10px 0;min-height:48px}
+.obs.ok{border-color:var(--ok);background:#f0fdf4}.obs.warn{border-color:#f59e0b;background:#fffbeb}.obs.bad{border-color:var(--coral);background:#fff1f2}
+.coach{font-size:14px;color:#4c1d95;margin-top:4px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.g{background:#f8fafc;border-radius:12px;padding:6px 8px;text-align:center}.g b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.g small{color:var(--muted);font-size:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px;padding:0;list-style:none}
+.steps li{font-size:12.5px;padding:4px 9px;border-radius:999px;background:#f1f5f9;color:var(--muted)}
+.steps li.done{background:#dcfce7;color:#14532d}.steps li.now{background:#ede9fe;color:#4c1d95;font-weight:700}
+table.nb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table.nb th,table.nb td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+table.nb th{font-size:13px;color:var(--muted)}
+.strike{text-decoration:line-through;color:#9ca3af;margin-right:4px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;background:#f1f5f9;margin:1px 2px 1px 0}
+.tag.bad{background:#fee2e2;color:#7f1d1d}.tag.ok{background:#dcfce7;color:#14532d}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:22px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dlg{padding:16px 18px}
+.zoom{width:100%;max-height:52vh;display:block;margin:6px auto;background:#f8fafc;border-radius:14px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.fb{font-size:13.5px;margin-top:2px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.q{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:6px 0;min-height:44px}
+.opt.right{background:#dcfce7}.opt.wrong{background:#fee2e2}
+.muted{color:var(--muted)} .small{font-size:14px}
+.hide{display:none!important}
+.recbox{width:100%;min-height:120px;font:13px/1.35 ui-monospace,Menlo,monospace;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px;word-break:break-all}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:#ede9fe;color:#4c1d95}
+#bStream{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.hero,.modes,.no-print,details.how{display:none!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.print-only{display:block!important}}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<header class="hero">
+  <div>
+    <div class="badge">🧪 Redox Titration • ItsDrDan • CHEM 1A</div>
+    <h1><span class="a">Exp 5i</span> <span class="b">Virtual Lab Practical</span></h1>
+    <p class="sub">Standardize KMnO₄ with sodium oxalate, then find the % Na₂C₂O₄ in your unknown.</p>
+  </div>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="44" y="4" width="12" height="52" rx="3" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+    <rect x="46" y="22" width="8" height="33" fill="#7e22ce"/>
+    <rect x="40" y="56" width="20" height="5" rx="2" fill="#475569"/>
+    <path d="M50 61 v7" stroke="#475569" stroke-width="3"/>
+    <circle cx="50" cy="73" r="2.6" fill="#a21caf"/>
+    <path d="M38 76 h24 l12 20 h-48 z" fill="#fbcfe8" stroke="#db2777" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+</header>
+
+<section class="card no-print">
+  <details class="how">
+    <summary>How to use this lab</summary>
+    <ul>
+      <li>Type your name and the code Dr. Dan gave you. No code yet? Use <b>Practice Day</b>.</li>
+      <li>Pass the <b>Safety Check</b>, then do <b>Part I</b> (standardize) and <b>Part II</b> (unknown): at least 4 good trials each.</li>
+      <li>Copy every reading into your paper lab notebook as you go (sign and date the pages).</li>
+      <li>Do your math in <b>Results</b>, submit, then send Dr. Dan your <b>Lab Record</b>.</li>
+    </ul>
+  </details>
+  <div class="row" style="margin-top:6px">
+    <label class="f">Your name<input id="name" autocomplete="name" placeholder="First Last"></label>
+    <label class="f">Your code<input id="code" placeholder="5I-XXXXX-XX" autocapitalize="characters" spellcheck="false"></label>
+    <button class="btn primary" id="saveId">Save</button>
+    <span id="idMsg" class="small muted" role="status"></span>
+  </div>
+</section>
+
+<nav class="modes no-print" aria-label="Sections">
+  <button class="mode" data-mode="practice" style="--c:#ecfeff"><span class="ic">🧑‍🔬</span><span><b>Practice Day</b><small>Coached runs. Answers shown. Not graded.</small></span></button>
+  <button class="mode" data-mode="safety" style="--c:#fef9c3"><span class="ic">🥽</span><span><b>Safety Check</b><small>Required before Part I.</small></span></button>
+  <button class="mode" data-mode="p1" style="--c:#f5f3ff"><span class="ic">🟣</span><span><b>Part I: Standardize</b><small>Pure Na₂C₂O₄ → molarity of KMnO₄.</small></span></button>
+  <button class="mode" data-mode="p2" style="--c:#fdf2f8"><span class="ic">🧂</span><span><b>Part II: Unknown</b><small>Your vial → % Na₂C₂O₄.</small></span></button>
+  <button class="mode" data-mode="results" style="--c:#ecfdf5"><span class="ic">📋</span><span><b>Results &amp; Lab Record</b><small>Calculations, submit, record.</small></span></button>
+</nav>
+
+<main id="views">
+  <!-- LAB VIEW (practice, p1, p2) -->
+  <section id="labView" class="hide">
+    <div class="card no-print" style="padding:12px 16px">
+      <div class="row" style="justify-content:space-between">
+        <div><span class="pill" id="labTitle">Part I</span> <b id="trialLbl">Trial 1</b> <span class="small muted" id="labSub"></span></div>
+        <div class="row" id="practiceKind"></div>
+      </div>
+      <ol class="steps" id="steps" aria-label="Steps for this trial"></ol>
+    </div>
+    <div class="lab">
+      <div class="bench card" style="padding:10px"><svg id="scene" viewBox="0 0 640 440" role="img" aria-label="Lab bench with balance, hot plate, flask and buret"></svg>
+        <p class="small muted" style="margin:6px 4px 0">Time on the bench runs 2× real time. <span id="clock"></span></p></div>
+      <div class="panel card">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-stn="balance">⚖️ Balance</button>
+          <button class="tab" role="tab" data-stn="flask">🔥 Flask</button>
+          <button class="tab" role="tab" data-stn="buret">🧪 Buret</button>
+        </div>
+        <div class="gauges" aria-live="off">
+          <div class="g"><small>Flask temp</small><b id="gT">—</b></div>
+          <div class="g"><small>Flask color</small><b style="font-size:15px;display:flex;gap:6px;align-items:center;justify-content:center"><span id="gSw" style="width:18px;height:18px;border-radius:50%;border:1px solid #cbd5e1;flex:0 0 auto;background:#fff"></span><span id="gC">—</span></b></div>
+          <div class="g"><small>Color lasted</small><b id="gP">—</b></div>
+        </div>
+        <div id="stn-balance" class="stn">
+          <div class="row"><button class="btn" id="bPaper">Place weigh paper</button><button class="btn" id="bTare">Tare (zero)</button></div>
+          <div class="row"><button class="btn lav" id="bScoop">Scoop solid</button><button class="btn" id="bTap">Tap in a little</button><button class="btn" id="bLess">Take a little out</button></div>
+          <div class="row"><label class="f">Mass in notebook (g)<input id="inMass" class="num" inputmode="decimal" placeholder="0.0000"></label><button class="btn primary" id="bRecMass">Record mass</button></div>
+          <div class="row"><button class="btn green" id="bTransfer">Pour solid into flask</button></div>
+          <p class="small muted" id="supply"></p>
+        </div>
+        <div id="stn-flask" class="stn">
+          <div class="row"><button class="btn" id="bRinsePaper">Rinse weigh paper into flask</button></div>
+          <div class="row"><button class="btn" id="bWater">Add DI water (to ~25 mL)</button><button class="btn" id="bAcid">Add 5 mL 6.0 M H₂SO₄</button></div>
+          <div class="row"><button class="btn red" id="bPlate">Hot plate: OFF</button><button class="btn" id="bMove">Move flask under buret</button></div>
+        </div>
+        <div id="stn-buret" class="stn">
+          <div class="row" id="buretPrep"><button class="btn" id="bRinseBuret">Rinse buret with KMnO₄</button><button class="btn" id="bFill">Fill buret</button></div>
+          <div class="row"><button class="btn lav" id="bRead">🔍 Read buret</button></div>
+          <div class="row"><button class="btn primary" id="bStream">Hold: open stopcock</button><button class="btn" id="bDrop">Add 1 drop</button><button class="btn" id="bHalf">Add ½ drop</button></div>
+          <div class="row"><button class="btn" id="bWatch">⏩ Watch 30 s</button><button class="btn" id="bBackPlate">Back to hot plate</button></div>
+        </div>
+        <div class="obs" id="obs" role="status" aria-live="polite">Start at the ⚖️ Balance: weigh your first sample.</div>
+        <div class="row"><button class="btn hint" id="bHint">💡 Hint</button><button class="btn green hide" id="bNext">Finish trial → waste</button><button class="btn red" id="bDiscard">Discard this trial</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px" id="nbTitle">Notebook</h2><span class="small muted">Copy each entry into your paper notebook too.</span></div>
+      <div class="scroll"><table class="nb" id="nb"></table></div>
+      <p class="small muted" id="nbNote"></p>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section id="safetyView" class="hide card">
+    <h2 style="margin-top:0">🥽 Safety Check</h2>
+    <p class="muted">Answer every question correctly to unlock Part I. Wrong answers explain why; try again.</p>
+    <div id="safetyQs"></div>
+    <p id="safetyMsg" role="status"></p>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="resultsView" class="hide">
+    <div class="card"><h2 style="margin-top:0">📋 Results</h2>
+      <p class="muted small">Use your notebook numbers. M = molarity of KMnO₄. Molar mass of Na₂C₂O₄ = 133.998 g/mol. Keep all digits until the final answer. Choose at least 4 good trials. <span id="resMode"></span></p>
+      <div id="res1"></div>
+    </div>
+    <div class="card"><div id="res2"></div></div>
+    <div class="card" id="postCard"></div>
+    <div class="card" id="cleanCard"></div>
+    <div class="card" id="recCard"></div>
+  </section>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+'use strict';
+const E = window.Exp5i, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'vp5i.v1', SPEED = 2;
+const rnd = (a,b) => a + Math.random()*(b-a);
+const fmt = (x,d) => (x==null||!isFinite(x)) ? '—' : (+x).toFixed(d);
+
+// ------------------------------------------------------------------ state
+function newBuret(){ return {filled:false, r:26, conc:0, rinsed:false, bubble:0, fills:0}; }
+function fresh(){ return {v:1, name:'', code:'', started:Date.now(), seconds:0, mode:null,
+  safety:{passed:false, attempts:0, wrong:0},
+  graded:{buret:newBuret(), plateOn:false, cur:null},
+  practice:{kind:'std', truth:null, buret:newBuret(), plateOn:false, cur:null, trials:[]},
+  parts:{1:{trials:[], results:null, locked:false}, 2:{trials:[], results:null, locked:false}},
+  unknownLeft:3.20, moreUnknown:0, hints:{1:0,2:0,P:0}, post:{}, cleanup:null, practiceSeconds:0, log:[] }; }
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+if (!S.v) S = fresh();
+let saveT = 0; function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function log(msg){ S.log.push([Math.round(S.seconds), msg]); if (S.log.length > 400) S.log.shift(); }
+const truth = () => E.readCode(S.code);
+function practiceTruth(){ if (!S.practice.truth) S.practice.truth = {M:+(0.0196+Math.floor(Math.random()*90)*0.00001).toFixed(5), pct:+rnd(14,32).toFixed(2)}; return S.practice.truth; }
+
+// mode helpers
+const isPractice = () => S.mode === 'practice';
+const partNo = () => S.mode === 'p1' ? 1 : S.mode === 'p2' ? 2 : null;
+const ctx = () => isPractice() ? S.practice : S.graded;
+const kind = () => isPractice() ? S.practice.kind : (S.mode === 'p1' ? 'std' : 'unk');
+const M_true = () => isPractice() ? practiceTruth().M : (truth()||{}).M;
+const P_true = () => isPractice() ? practiceTruth().pct : (truth()||{}).pct;
+const trialList = () => isPractice() ? S.practice.trials.filter(t => t.kind === S.practice.kind) : S.parts[partNo()].trials;
+
+// ------------------------------------------------------------------ identity
+$('#name').value = S.name || ''; $('#code').value = S.code || '';
+$('#saveId').onclick = () => {
+  const nm = $('#name').value.trim(), cd = $('#code').value.trim();
+  if (!nm) { $('#idMsg').textContent = 'Type your name first.'; return; }
+  if (cd && !E.readCode(cd)) { $('#idMsg').textContent = 'That code does not look right. Check it with Dr. Dan (letters and numbers like 5I-AB3CD-7K).'; return; }
+  const norm = cd ? (E.normCode(cd) || cd.toUpperCase()) : '';
+  if (S.code && norm && S.code !== norm && (S.parts[1].trials.length || S.parts[2].trials.length)) {
+    if (!confirm('You already have trials saved with a different code. Changing the code starts Parts I and II over. Continue?')) return;
+    const keepP = S.practice, keepSafety = S.safety; S = fresh(); S.practice = keepP; S.safety = keepSafety;
+  }
+  S.name = nm; S.code = norm; $('#code').value = norm; log('id saved'); save();
+  $('#idMsg').textContent = norm ? 'Saved. Your KMnO₄ batch and unknown vial are ready.' : 'Saved. Add your code before Part I.';
+  refreshModes();
+};
+
+// ------------------------------------------------------------------ modes
+function refreshModes(){
+  const t = truth() && !truth().practice;
+  $$('.mode').forEach(b => {
+    const m = b.dataset.mode; let dis = false;
+    if ((m === 'p1' || m === 'p2') && (!t || !S.safety.passed || !S.name)) dis = true;
+    b.disabled = dis; b.setAttribute('aria-pressed', S.mode === m);
+    if (m === 'p1' || m === 'p2') b.title = dis ? (!S.name || !t ? 'Save your name and code first.' : 'Pass the Safety Check first.') : '';
+  });
+}
+$$('.mode').forEach(b => b.onclick = () => { if (b.disabled) { $('#idMsg').textContent = b.title; return; } setMode(b.dataset.mode); });
+function setMode(m){
+  stopStream();
+  S.mode = m; save(); refreshModes();
+  $('#labView').classList.toggle('hide', !['practice','p1','p2'].includes(m));
+  $('#safetyView').classList.toggle('hide', m !== 'safety');
+  $('#resultsView').classList.toggle('hide', m !== 'results');
+  if (['practice','p1','p2'].includes(m)) { setupLab(); }
+  if (m === 'safety') renderSafety();
+  if (m === 'results') renderResults();
+  if (window.parent === window) { const y = $('#views').getBoundingClientRect().top + window.scrollY - 8; window.scrollTo({top:y, behavior:'smooth'}); }
+}
+
+// ------------------------------------------------------------------ lab
+let station = 'balance';
+function setStation(s){ station = s; $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.stn === s)); $$('.stn').forEach(d => d.classList.toggle('on', d.id === 'stn-' + s)); updateButtons(); }
+$$('.tab').forEach(t => t.onclick = () => setStation(t.dataset.stn));
+
+function setupLab(){
+  const pn = partNo();
+  $('#labTitle').textContent = isPractice() ? 'Practice Day' : pn === 1 ? 'Part I: Standardize KMnO₄' : 'Part II: Unknown';
+  $('#practiceKind').innerHTML = '';
+  if (isPractice()) {
+    const mk = (k, txt) => { const b = document.createElement('button'); b.className = 'btn' + (S.practice.kind === k ? ' lav' : ''); b.textContent = txt; b.onclick = () => { if (S.practice.cur && S.practice.cur.flask) { if (!confirm('Leave this practice trial? It will be thrown out.')) return; } S.practice.cur = null; S.practice.kind = k; save(); setupLab(); }; return b; };
+    $('#practiceKind').append(mk('std','Practice: pure Na₂C₂O₄'), mk('unk','Practice: unknown'));
+    const nb = document.createElement('button'); nb.className = 'btn'; nb.textContent = 'New practice values';
+    nb.onclick = () => { S.practice = Object.assign(fresh().practice, {kind:S.practice.kind}); save(); setupLab(); say('New practice batch and unknown. Rinse and fill the buret.', ''); };
+    $('#practiceKind').append(nb);
+  }
+  $('#labSub').textContent = isPractice() ? 'Coach on. True values shown after each trial.' : (pn === 1 ? 'KMnO₄ batch from your code • need ≥ 4 good trials' : 'Your unknown vial • need ≥ 4 good trials');
+  if (!ctx().cur) newTrial();
+  renderNotebook(); setStation(ctx().cur && ctx().cur.flask ? (ctx().cur.loc === 'buret' ? 'buret' : 'flask') : 'balance');
+  if (!ctx().buret.filled) say(isPractice() ? 'Tip: rinse and fill the buret (🧪 tab) while you wait for a flask to heat. Start by weighing a sample at the ⚖️ Balance.' : 'Weigh your first sample at the ⚖️ Balance. The buret is empty.', '');
+  draw();
+}
+function newTrial(){
+  const c = ctx();
+  c.cur = {kind:kind(), n: trialList().length + 1, w:{paper:false, tare:0, solid:0, rec:null, bal:null, transferred:false, residue:0, rinsed:false, paperGone:false},
+    flask:null, loc:'plate', initial:null, trueInitial:null, final:null, trueFinal:null, delivered:0, flags:[], t0:S.seconds, pink:0, lastLook:'', hints:0, bubbleHit:false};
+  c.plateOn = false; save();
+}
+function cur(){ return ctx().cur; }
+function balanceReading(){ const w = cur().w; if (w.transferred) return 0; return (w.paper ? 0.2734 : 0) + w.solid - w.tare; }
+
+function say(msg, cls, coach){ const o = $('#obs'); o.className = 'obs' + (cls ? ' ' + cls : ''); o.innerHTML = msg + (coach && isPractice() ? '<div class="coach">🧑‍🏫 ' + coach + '</div>' : ''); }
+
+// --- balance
+$('#bPaper').onclick = () => { const w = cur().w; if (w.paper) return; w.paper = true; say('Weigh paper on the pan. The balance reads ' + balanceReading().toFixed(4) + ' g.', '', 'Press Tare so the balance reads 0.0000 g with the paper on it.'); act(); };
+$('#bTare').onclick = () => { const w = cur().w; w.tare += balanceReading(); say('Tared. The balance reads 0.0000 g.', ''); act(); };
+function scoopAmt(big){ const k = kind(); return k === 'std' ? (big ? rnd(0.028, 0.052) : rnd(0.0025, 0.0085)) : (big ? rnd(0.09, 0.15) : rnd(0.006, 0.02)); }
+function takeSolid(g){
+  if (kind() === 'unk' && !isPractice()) { g = Math.min(g, S.unknownLeft); if (g <= 0.0005) { say('Your vial is empty. You used it all.', 'bad'); offerMoreUnknown(); return 0; } S.unknownLeft -= g; }
+  return g;
+}
+function offerMoreUnknown(){ openDlg(`<h3 style="margin-top:0">Out of unknown</h3><p>In the real lab you would ask your instructor for more of the same unknown. Dr. Dan will see that you asked.</p><div class="row"><button class="btn primary" id="more">Ask for more unknown</button><button class="btn" id="dlgX">Cancel</button></div>`); $('#more').onclick = () => { S.unknownLeft += 1.5; S.moreUnknown++; log('asked for more unknown'); save(); closeDlg(); act(); }; }
+$('#bScoop').onclick = () => { const w = cur().w; if (!w.paper) { say('Put a weigh paper on the pan first.', 'warn'); return; } const g = takeSolid(scoopAmt(true)); w.solid += g; afterWeigh(); };
+$('#bTap').onclick = () => { const w = cur().w; if (!w.paper) { say('Put a weigh paper on the pan first.', 'warn'); return; } const g = takeSolid(scoopAmt(false)); w.solid += g; afterWeigh(); };
+$('#bLess').onclick = () => { const w = cur().w; const g = Math.min(w.solid, kind() === 'std' ? rnd(0.003, 0.011) : rnd(0.01, 0.03)); w.solid -= g; if (kind() === 'unk' && !isPractice()) S.unknownLeft += g; afterWeigh(); };
+function afterWeigh(){ const w = cur().w, k = kind(), m = w.solid; const lo = k === 'std' ? 0.10 : 0.31, hi = k === 'std' ? 0.14 : 0.49;
+  const target = k === 'std' ? '0.12 g ± 0.02 g' : 'about 0.4 g';
+  let coach = m < lo ? 'Target is ' + target + '. Add more.' : m > hi ? 'Over the range (' + target + '). Take a little out.' : 'In range. Type the exact balance reading in your notebook, then Record mass.';
+  if (w.tare === 0) coach = 'You did not tare with the paper on. The reading includes the paper. ' + coach;
+  say('The balance reads ' + balanceReading().toFixed(4) + ' g.', '', coach); w.rec = null; act(); }
+$('#bRecMass').onclick = () => { const w = cur().w; if (!w.solid) { say('Add your solid first.', 'warn'); return; }
+  const v = $('#inMass').value.trim(); if (!/^\d*\.?\d+$/.test(v)) { say('Type the mass as a number, like 0.1234.', 'warn'); return; }
+  w.rec = v; w.bal = +balanceReading().toFixed(4);
+  const dec = (v.split('.')[1] || '').length;
+  let note = 'Mass recorded: ' + v + ' g.'; let coach = '';
+  if (Math.abs(+v - w.bal) > 0.00005) coach = 'That does not match the balance (' + w.bal.toFixed(4) + ' g). Record exactly what you read.';
+  else if (dec !== 4) coach = 'The analytical balance reads to 4 decimal places. Record all 4.';
+  else { const k = kind(), lo = k === 'std' ? 0.10 : 0.31, hi = k === 'std' ? 0.14 : 0.49; coach = (+v < lo || +v > hi) ? 'Recorded, but this is outside the target range (' + (k === 'std' ? '0.12 ± 0.02 g' : '0.31–0.49 g') + '). A sample that is too small or too large uses too little or too much titrant. You can discard and reweigh.' : 'Good. Now Pour solid into flask.'; }
+  say(note, '', coach); log('mass ' + v + ' (balance ' + w.bal + ')'); act(); };
+$('#bTransfer').onclick = () => { const c = cur(), w = c.w; if (!w.solid) { say('Weigh a sample first.', 'warn'); return; } if (w.rec == null) { say('Record the mass in your notebook before you pour it into the flask.', 'warn'); return; }
+  w.residue = w.solid * rnd(0.004, 0.009); const nOx = (kind() === 'std' ? w.solid : w.solid * P_true() / 100) / E.MM;
+  c.nOx = nOx; c.flask = E.newFlask(nOx * (1 - w.residue / w.solid)); c.flask.T = 22; w.transferred = true; c.loc = 'plate';
+  say('Solid poured into a 250-mL Erlenmeyer flask. A few grains are still stuck to the weigh paper.', '', 'Rinse the weigh paper into the flask with your wash bottle so you keep every grain.');
+  setStation('flask'); act(); };
+
+// --- flask
+$('#bRinsePaper').onclick = () => { const c = cur(), w = c.w; if (!c.flask || w.paperGone) return; if (!w.rinsed) { const f = c.flask; const add = 2 * c.nOx * (w.residue / w.solid); f.E += add; f.E0 += add; w.rinsed = true; f.water += 5; }
+  say('Weigh paper rinsed into the flask with DI water. Nothing left behind.', 'ok', 'Now add the rest of the DI water and the sulfuric acid.'); act(); };
+$('#bWater').onclick = () => { const c = cur(); if (!c.flask) return; const f = c.flask; if (!c.w.rinsed && !c.w.paperGone) { c.w.paperGone = true; c.flags.push('paper not rinsed'); }
+  if (f.water >= 24) { say('The flask already has about 25 mL of water.', ''); return; } f.water = 25; f.T = (f.T * 0 + 22); say('About 25 mL of DI water added. The solid dissolves.', '', f.acid ? 'Heat it to 55–65 °C.' : 'Add the 5 mL of 6.0 M H₂SO₄ next. Without acid, permanganate makes brown MnO₂.'); act(); };
+$('#bAcid').onclick = () => { const c = cur(); if (!c.flask) return; const f = c.flask; if (f.acid >= 5) { say('You already added the 5 mL of acid.', ''); return; } f.acid = 5; say('5 mL of 6.0 M H₂SO₄ added (graduated cylinder). Gloves on: it is corrosive.', '', 'Now heat the flask to 55–65 °C on the hot plate.'); act(); };
+$('#bPlate').onclick = () => { const c = ctx(); c.plateOn = !c.plateOn; if (c.plateOn && !cur().flask) say('The hot plate is on, with nothing on it yet. Pour in your sample and add water and acid first.', 'warn'); act(); };
+$('#bMove').onclick = () => { const c = cur(); if (!c.flask) return; c.loc = c.loc === 'buret' ? 'plate' : 'buret';
+  if (c.loc === 'buret') { setStation('buret'); const f = c.flask; let coach = ''; if (f.T < 55) coach = 'It is only ' + f.T.toFixed(0) + ' °C. The reaction is too slow below 50 °C and MnO₂ forms. Heat to 55–65 °C first.'; else if (f.T > 70) coach = 'Hot! Above about 70 °C oxalate starts to break down. Let it cool to 65 °C or below.'; else coach = 'Good temperature. ' + (c.initial == null ? 'Read and record the initial buret reading, then add about 0.5 mL and wait for it to go colorless.' : 'Keep titrating.');
+    say('Flask is under the buret on a white tile.', '', coach); }
+  else { setStation('flask'); ctx().plateOn = true; say('Flask is back on the hot plate. The hot plate is ON.', '', 'Watch the thermometer. Take it off between 55 and 65 °C.'); }
+  act(); };
+$('#bBackPlate').onclick = () => { if (cur().loc === 'buret') $('#bMove').onclick(); };
+
+// --- buret
+$('#bRinseBuret').onclick = () => { const b = ctx().buret; if (cur().initial != null && cur().final == null) { say('Finish this trial before you rinse the buret.', 'warn'); return; }
+  b.rinsed = true; b.filled = false; b.r = 26; b.conc = 0; say('Buret rinsed 3 times with small portions of KMnO₄ (rinses into the waste beaker). Now any water left inside is gone.', '', 'Fill the buret next.'); log('rinsed buret'); act(); };
+$('#bFill').onclick = () => { const b = ctx().buret, c = cur(); if (c.initial != null && c.final == null) { say('You already recorded an initial reading for this trial. Refilling now would ruin it. Finish (or discard) the trial first.', 'warn'); return; }
+  const M = M_true(); let flag = '';
+  if (!b.filled) { b.conc = b.rinsed ? M : M * rnd(0.972, 0.982); if (!b.rinsed) { flag = 'buret not rinsed'; } }
+  else { const left = Math.max(0, 25.6 - b.r), add = 25.6 - left; b.conc = (b.conc * left + M * add) / 25.6; }
+  b.filled = true; b.fills++; b.r = +rnd(0.15, 1.6).toFixed(3); b.bubble = Math.random() < (b.fills === 1 ? 0.8 : 0.4) ? rnd(0.15, 0.32) : 0; b.rinsed = b.rinsed || false;
+  if (flag) { log(flag); if (!isPractice()) (S.graded.flags = S.graded.flags || []).push(flag); }
+  say('Buret filled with KMnO₄ (through a funnel; funnel removed). The level is just below 0.00 mL.' + (b.bubble ? ' There is an air bubble in the tip.' : ''), '', (!b.rinsed ? 'You skipped rinsing, so leftover DI water diluted the KMnO₄ a little. That will make your molarity come out low. ' : '') + (b.bubble ? 'Open the stopcock fully into a waste beaker for a second to flush the bubble out (Hold: open stopcock with no flask under it).' : 'Read and record the initial volume before each trial.'));
+  log('filled buret'); act(); };
+$('#bRead').onclick = () => openReader();
+
+let streaming = false, streamTimer = 0;
+function canTitrate(){ const c = cur(), b = ctx().buret; return b.filled && c.flask && c.loc === 'buret' && c.final == null; }
+function deliver(mL, stream){ const c = cur(), b = ctx().buret;
+  if (!b.filled || b.r >= 25.5) { say('The buret is empty below the 25 mL mark. ' + (c.initial != null && c.flask && c.loc === 'buret' ? 'This trial cannot be used; discard it and refill.' : 'Refill it.'), 'bad'); if (c.flask && c.loc === 'buret' && c.initial != null) { if (!c.flags.includes('ran out of titrant')) c.flags.push('ran out of titrant'); } stopStream(); return; }
+  mL = Math.min(mL, 25.6 - b.r);
+  if (b.bubble && stream && Math.random() < 0.08) { b.r += b.bubble; if (c.flask && c.loc === 'buret' && c.initial != null) { c.bubbleHit = true; c.flags.push('air bubble left tip during trial'); } b.bubble = 0; say('A small air bubble shot out of the buret tip.', 'warn', 'The reading jumped, but no extra KMnO₄ went in. This trial will read too much volume.'); }
+  b.r += mL;
+  if (c.flask && c.loc === 'buret') { if (c.initial == null) { c.flags.push('titrant added before initial reading'); } E.addTitrant(c.flask, mL, b.conc); c.delivered += mL; }
+  else { if (b.bubble && stream && (b._flush = (b._flush || 0) + mL) > 0.3) { b.bubble = 0; b._flush = 0; say('Bubble flushed out into the waste beaker. The tip is full of liquid now.', 'ok', 'Now read and record the initial volume.'); } }
+}
+function startStream(e){ if (e) e.preventDefault(); const c = cur(), b = ctx().buret; if (!b.filled) { say('Fill the buret first.', 'warn'); return; }
+  if (c.flask && c.loc === 'buret' && c.initial == null) { say('Read and record your initial buret reading before you add any KMnO₄.', 'warn'); return; }
+  if (c.final != null) { say('This trial is finished. Press Finish trial → waste.', 'warn'); return; }
+  if (midTrialAway()) return;
+  streaming = true; $('#bStream').textContent = 'Release to close'; }
+function midTrialAway(){ const c = cur(); if (c.initial != null && c.final == null && c.loc !== 'buret') { say('Your flask is on the hot plate. Titrant would go into the waste beaker and your readings would no longer match what went into the flask. Move the flask back under the buret first.', 'warn'); return true; } return false; }
+function stopStream(){ if (!streaming) return; streaming = false; $('#bStream').textContent = 'Hold: open stopcock'; act(); }
+const bs = $('#bStream');
+bs.addEventListener('pointerdown', startStream); ['pointerup','pointerleave','pointercancel'].forEach(ev => bs.addEventListener(ev, stopStream));
+bs.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startStream(e); });
+bs.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopStream(); });
+bs.addEventListener('contextmenu', e => e.preventDefault());
+function dropBtn(mL){ const c = cur(); if (!ctx().buret.filled) { say('Fill the buret first.', 'warn'); return; } if (c.flask && c.loc === 'buret' && c.initial == null) { say('Read and record your initial buret reading before you add any KMnO₄.', 'warn'); return; } if (c.final != null) return; if (midTrialAway()) return; deliver(mL, false); if (mL < 0.05 && c.flask && c.loc === 'buret') say('Half drop hung on the tip; you touched it to the flask wall and rinsed it down with DI water.', ''); act(); }
+$('#bDrop').onclick = () => dropBtn(E.DROP);
+$('#bHalf').onclick = () => dropBtn(E.HALF);
+let ff = 0; $('#bWatch').onclick = () => { ff = 30; $('#bWatch').disabled = true; };
+
+// --- readings dialog
+function openReader(){ const b = ctx().buret, c = cur();
+  if (!b.filled) { say('The buret is empty. Fill it first.', 'warn'); return; }
+  const which = c.initial == null ? 'initial' : (c.flask && c.delivered > 0 && c.final == null ? 'final' : null);
+  const r = b.r, lo = Math.max(-0.3, Math.floor((r - 0.8) * 10) / 10), hi = lo + 1.6, px = 34, top = 20, H = top * 2 + (hi - lo) * 10 * px;
+  let svg = `<svg class="zoom" viewBox="0 0 300 ${H}" role="img" aria-label="Close-up of the buret scale. Read the top of the dark liquid."><rect x="110" y="0" width="90" height="${H}" fill="#eef2ff" stroke="#94a3b8"/>`;
+  const y = v => top + (v - lo) * 10 * px;
+  const yl = y(r);
+  svg += `<path d="M110 ${yl} Q155 ${yl + 9} 200 ${yl} L200 ${H} L110 ${H} Z" fill="#581c87" opacity=".93"/>`;
+  for (let k = Math.ceil(lo * 10); k <= Math.floor(hi * 10); k++) { const v = k / 10, yy = y(v), major = k % 10 === 0, mid = k % 5 === 0;
+    svg += `<line x1="110" x2="${110 + (major ? 52 : mid ? 38 : 24)}" y1="${yy}" y2="${yy}" stroke="#111" stroke-width="${major ? 2.2 : 1.3}"/>`;
+    if (major && v >= 0) svg += `<text x="98" y="${yy + 6}" text-anchor="end" font-size="20" font-weight="700" fill="#111">${v.toFixed(0)}</text>`; }
+  svg += `<text x="210" y="16" font-size="13" fill="#475569">mL</text></svg>`;
+  openDlg(`<h3 style="margin-top:0">🔍 Read the buret</h3><p class="small">KMnO₄ is too dark to see the bottom of the meniscus. Read the <b>top</b> of the dark liquid, where it touches the glass. Each small line is 0.1 mL; estimate one more digit (2 decimal places).</p>${svg}
+   <div class="row"><label class="f">Reading (mL)<input id="rd" class="num" inputmode="decimal" placeholder="0.00"></label>
+   ${which ? `<button class="btn primary" id="rdRec">Record as ${which} reading</button>` : '<span class="small muted">(Look only. Record readings during a trial.)</span>'}<button class="btn" id="dlgX">Close</button></div><p class="small" id="rdMsg" role="status"></p>`);
+  setTimeout(() => $('#rd') && $('#rd').focus(), 50);
+  if (which) $('#rdRec').onclick = () => { const v = $('#rd').value.trim(); if (!/^-?\d*\.?\d+$/.test(v)) { $('#rdMsg').textContent = 'Type a number like 1.35.'; return; }
+    const d = (v.split('.')[1] || '').length; const val = +v;
+    if (which === 'initial') { c.initial = val; c.trueInitial = +r.toFixed(3); c.bubbleAtInitial = b.bubble > 0; if (b.bubble) c.flags.push('air bubble in tip at initial reading'); }
+    else { c.final = val; c.trueFinal = +r.toFixed(3); }
+    log(which + ' reading ' + v + ' (true ' + r.toFixed(3) + ')');
+    const err = Math.abs(val - r); let coach = err <= 0.02 ? 'Nice reading (true ' + r.toFixed(2) + ' mL).' : 'Close look: the true reading was ' + r.toFixed(2) + ' mL. Count the small lines from the last number.';
+    if (d !== 2) coach = 'Record buret readings to 2 decimal places. ' + coach;
+    closeDlg(); say((which === 'initial' ? 'Initial' : 'Final') + ' reading recorded: ' + v + ' mL.', '', coach + (which === 'initial' ? ' Add about 0.5 mL, then wait until it turns colorless before adding more.' : ''));
+    if (which === 'final') finishReading(); act(); };
+}
+function finishReading(){ const c = cur(), f = c.flask; const lk = E.look(f);
+  c.endLook = lk.label; c.pinkSecAtFinal = Math.round(c.pink);
+  // judge the endpoint (shown in practice only)
+  c.idealVol = (f.E0 / 2 - f.decomposed) * 2 / 5 / ctx().buret.conc * 1000;
+  if (isPractice()) { const vol = c.final - c.initial, k = c.kind; const val = k === 'std' ? E.molarityFor(+c.w.rec, vol) : E.percentFor(+c.w.rec, vol, M_true());
+    const trueVal = k === 'std' ? M_true() : P_true(); const err = (val - trueVal) / trueVal * 100;
+    say('Trial done. From your numbers: ' + (k === 'std' ? val.toFixed(5) + ' M (true ' + trueVal + ' M)' : val.toFixed(2) + ' % (true ' + trueVal + ' %)') + ', ' + (err >= 0 ? '+' : '') + err.toFixed(2) + ' %.', Math.abs(err) < 0.6 ? 'ok' : 'warn',
+      (Math.abs(err) < 0.6 ? 'Great technique.' : explainError(c, err)) + ' Press Finish trial → waste for the next one.'); }
+  else say('Final reading recorded. Press Finish trial → waste to start the next trial.', 'ok');
+}
+function explainError(c, err){ const why = []; const f = c.flask;
+  if (c.flags.includes('paper not rinsed')) why.push('some solid stayed on the weigh paper');
+  if (c.bubbleHit) why.push('an air bubble left the tip during the trial (volume reads high)');
+  if (f.maxMnO2 > 3e-6) why.push('brown MnO₂ formed (titrant added too fast at the start, or the solution was too cool)');
+  if (f.minTitrT < 50) why.push('the solution dropped below 50 °C');
+  if (f.decomposed > 1e-6) why.push('the solution got too hot and some oxalate broke down');
+  const m = +c.w.rec, lo = c.kind === 'std' ? 0.10 : 0.31, hi = c.kind === 'std' ? 0.14 : 0.49; if (m < lo || m > hi) why.push('the sample mass was outside the target range, so each drop is a bigger share of the total');
+  const past = c.delivered - c.idealVol; if (past > 0.035) why.push('you went about ' + Math.max(1, Math.round(past / 0.05)) + ' drop(s) past the endpoint (' + c.idealVol.toFixed(2) + ' mL was exactly enough)');
+  if (c.idealVol - c.delivered > 0.035) why.push('you stopped before the endpoint (needed ' + c.idealVol.toFixed(2) + ' mL; the pink must last 30 s)');
+  const rdE = Math.abs((c.final - c.initial) - (c.trueFinal - c.trueInitial)); if (rdE > 0.03) why.push('a buret reading was off by ' + rdE.toFixed(2) + ' mL');
+  if (ctx().buret.conc < M_true() * 0.995) why.push('the buret was not rinsed with KMnO₄, so the titrant was diluted');
+  return why.length ? 'Why: ' + why.join('; ') + '.' : 'Look at your endpoint color and readings.';
+}
+$('#bNext').onclick = () => { const c = cur(); if (c.final == null) return; saveTrial('done'); };
+$('#bDiscard').onclick = () => { const c = cur(); if (!c.flask && !c.w.solid) { say('Nothing to discard yet.', ''); return; }
+  openDlg(`<h3 style="margin-top:0">Discard this trial?</h3><p>Use this for a known problem (brown MnO₂ that will not clear, overshot badly, spilled). In your notebook, draw one line through the trial and write the reason.</p>
+  <label class="f">Reason<select id="why"><option>Brown MnO₂ did not clear</option><option>Went far past the endpoint</option><option>Overheated (boiled)</option><option>Air bubble / buret problem</option><option>Spill or weighing mistake</option><option>Other</option></select></label>
+  <div class="row" style="margin-top:10px"><button class="btn red" id="dOK">Discard trial</button><button class="btn" id="dlgX">Keep going</button></div>`);
+  $('#dOK').onclick = () => { closeDlg(); saveTrial('discarded', $('#why').value); }; };
+function saveTrial(status, reason){ const c = cur(), f = c.flask;
+  if (!c.w.solid) { newTrial(); act(); return; }
+  if (kind() === 'unk' && !isPractice() && !c.w.transferred) { S.unknownLeft += c.w.solid; }
+  const t = {n:c.n, kind:c.kind, status, reason:reason || null, mass:c.w.rec != null ? +c.w.rec : null, massTxt:c.w.rec, balance:c.w.bal, solid:+c.w.solid.toFixed(5),
+    initial:c.initial, final:c.final, trueInitial:c.trueInitial, trueFinal:c.trueFinal, trueVol:+c.delivered.toFixed(3), idealVol:c.idealVol != null ? +c.idealVol.toFixed(3) : (f ? +((f.E0 / 2 - f.decomposed) * 2 / 5 / ctx().buret.conc * 1000).toFixed(3) : null),
+    conc:ctx().buret.conc, endLook:c.endLook || (f ? E.look(f).label : null), pinkSec:c.pinkSecAtFinal || 0,
+    maxMnO2:f ? +f.maxMnO2.toExponential(2) : 0, minT:f && f.minTitrT < 900 ? +f.minTitrT.toFixed(1) : null, maxT:f ? +f.maxT.toFixed(1) : null, decomposed:f ? f.decomposed > 1e-6 : false,
+    flags:[...new Set(c.flags)], hints:c.hints, seconds:Math.round(S.seconds - c.t0), corrections:[], acid:f ? f.acid : 0 };
+  if (isPractice()) S.practice.trials.push(t); else S.parts[partNo()].trials.push(t);
+  log('trial ' + t.n + ' ' + status + (reason ? ' (' + reason + ')' : ''));
+  if (f) { f.onPlate = false; }
+  newTrial(); renderNotebook();
+  if (status === 'done') say('Flask emptied into the <b>aqueous inorganic waste</b> container and rinsed. Trial ' + t.n + ' saved. Weigh your next sample.', 'ok', goodCount() >= 4 ? 'You have ' + goodCount() + ' good trials. More trials help the Grubbs test; ' + (isPractice() ? 'try the other practice type or go to Results.' : 'when you are happy, go to Results.') : 'You need at least 4 good trials.');
+  else say('Trial ' + t.n + ' discarded (' + reason + '). Flask emptied into the aqueous inorganic waste. Start a new trial.', 'warn');
+  setStation('balance'); act(); }
+function goodCount(){ return trialList().filter(t => t.status === 'done').length; }
+
+// --- hints
+const HINTS = {
+  weigh:['Place weigh paper, Tare, then scoop. Target: pure Na₂C₂O₄ 0.12 g ± 0.02 g; unknown about 0.4 g (0.31 to 0.49 g).','Record the exact balance reading (4 decimal places) before you pour the solid into the flask.'],
+  prep:['Rinse the weigh paper into the flask, add ~25 mL DI water and 5 mL of 6.0 M H₂SO₄, then heat to 55–65 °C.','Turn the hot plate on and watch the thermometer. Move the flask under the buret between 55 and 65 °C.'],
+  buret:['Rinse the buret with KMnO₄ (not water) before filling, so the titrant is not diluted.','After filling, flush any air bubble out of the tip into a waste beaker (hold the stopcock open with no flask under it).','Read the top of the dark meniscus to 2 decimal places. Record the initial reading before adding titrant.'],
+  start:['Add only about 0.5 mL first, then wait until the purple is gone. The Mn²⁺ made in this step speeds up the rest of the titration.','If it turns brown (MnO₂), reheat for a few seconds and wait. If it does not clear quickly, discard the trial.'],
+  mid:['After the first 0.5 mL clears, you can add titrant faster while swirling. The purple should vanish within a few seconds each time.','When the purple takes longer to fade, you are close: switch to single drops.','Keep it above 50 °C. If it cools, put it back on the hot plate for a moment.'],
+  end:['The endpoint is the first very light pink that lasts 30 seconds. Use ⏩ Watch 30 s to check.','If the pink fades, add one more drop (or a half drop) and check again. Dark pink or purple means you overshot.'],
+  final:['Read the final volume the same way you read the initial (top of the meniscus), to 2 decimals.']};
+function phase(){ const c = cur(), b = ctx().buret; if (!c.w.transferred) return 'weigh'; if (!b.filled || (b.bubble && c.initial == null)) return 'buret';
+  if (c.loc !== 'buret' || c.initial == null) return c.flask.acid && c.flask.T >= 55 ? 'buret' : 'prep';
+  if (c.final != null) return 'final'; if (c.delivered < 0.6) return 'start'; const f = c.flask; if (f.E / f.E0 > 0.08) return 'mid'; return 'end'; }
+let hintIdx = {}; $('#bHint').onclick = () => { const p = phase(), list = HINTS[p]; const i = (hintIdx[p] || 0) % list.length; hintIdx[p] = i + 1; cur().hints++; S.hints[isPractice() ? 'P' : partNo()]++; log('hint ' + p);
+  say('💡 ' + list[i], ''); save(); };
+
+// ------------------------------------------------------------------ notebook
+function renderNotebook(){ const list = trialList(), k = kind(), pn = partNo();
+  $('#nbTitle').textContent = isPractice() ? 'Practice notebook (' + (k === 'std' ? 'pure Na₂C₂O₄' : 'unknown') + ')' : pn === 1 ? 'Table 1. Standardization of the Permanganate Solution' : 'Table 2. Analysis of an Oxalate Unknown';
+  let h = '<thead><tr><th>Trial</th><th>Mass (g)</th><th>Initial (mL)</th><th>Final (mL)</th><th>Notes</th><th class="no-print"></th></tr></thead><tbody>';
+  const cell = (t, fld) => { const cs = (t.corrections || []).filter(x => x.field === fld).map(x => `<span class="strike">${x.old}</span>`).join(''); const v = fld === 'mass' ? t.massTxt : t[fld]; return cs + (v == null ? '—' : v); };
+  list.forEach((t, i) => { const tags = (t.status === 'discarded' ? `<span class="tag bad">discarded: ${t.reason}</span>` : '<span class="tag ok">done</span>') + (isPractice() ? t.flags.map(f => `<span class="tag">${f}</span>`).join('') : '');
+    h += `<tr${t.status === 'discarded' ? ' style="opacity:.6"' : ''}><td>${t.n}</td><td>${cell(t,'mass')}</td><td>${cell(t,'initial')}</td><td>${cell(t,'final')}</td><td>${tags}</td><td class="no-print">${t.status === 'done' && !(pn && S.parts[pn].locked) ? `<button class="btn" style="min-height:36px;padding:4px 10px" data-fix="${i}">Correct</button>` : ''}</td></tr>`; });
+  const c = cur(); if (c && (c.w.rec != null || c.initial != null)) h += `<tr><td>${c.n}<br><span class="small muted">in progress</span></td><td>${c.w.rec ?? '—'}</td><td>${c.initial ?? '—'}</td><td>${c.final ?? '—'}</td><td></td><td></td></tr>`;
+  h += '</tbody>'; $('#nb').innerHTML = h;
+  $('#nbNote').textContent = (isPractice() ? '' : 'Good trials: ' + goodCount() + ' (need 4 or more). ') + (k === 'unk' && !isPractice() ? 'Unknown left in vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g.' : '');
+  $$('[data-fix]').forEach(b => b.onclick = () => fixEntry(list[+b.dataset.fix])); }
+function fixEntry(t){ openDlg(`<h3 style="margin-top:0">Correct an entry (single-line correction)</h3><p class="small">The old value stays visible with one line through it, just like in your paper notebook. Dr. Dan sees every correction.</p>
+  <div class="row"><label class="f">Which entry<select id="ff"><option value="mass">Mass</option><option value="initial">Initial reading</option><option value="final">Final reading</option></select></label><label class="f">Correct value<input id="fv" class="num" inputmode="decimal"></label></div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="fOK">Save correction</button><button class="btn" id="dlgX">Cancel</button></div>`);
+  $('#fOK').onclick = () => { const fld = $('#ff').value, v = $('#fv').value.trim(); if (!/^-?\d*\.?\d+$/.test(v)) return; const old = fld === 'mass' ? t.massTxt : t[fld];
+    t.corrections.push({field:fld, old, new:v, at:Math.round(S.seconds)}); if (fld === 'mass') { t.mass = +v; t.massTxt = v; } else t[fld] = +v; log('correction ' + fld + ' ' + old + '→' + v); save(); closeDlg(); renderNotebook(); }; }
+
+// ------------------------------------------------------------------ buttons state + steps
+function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret, w = c.w, f = c.flask;
+  const set = (id, on) => { const el = $(id); if (el) el.disabled = !on; };
+  set('#bPaper', !w.paper && !w.transferred); set('#bTare', w.paper && !w.transferred); set('#bScoop', !w.transferred); set('#bTap', !w.transferred); set('#bLess', w.solid > 0 && !w.transferred);
+  set('#bRecMass', w.solid > 0 && !w.transferred); set('#bTransfer', w.solid > 0 && !w.transferred);
+  set('#bRinsePaper', !!f && !w.rinsed && !w.paperGone); set('#bWater', !!f && f.water < 24); set('#bAcid', !!f && f.acid < 5);
+  $('#bPlate').textContent = 'Hot plate: ' + (ctx().plateOn ? 'ON' : 'OFF'); $('#bPlate').className = 'btn ' + (ctx().plateOn ? 'red' : '');
+  set('#bMove', !!f && c.final == null); $('#bMove').textContent = c.loc === 'buret' ? 'Move flask to hot plate' : 'Move flask under buret';
+  const mid = c.initial != null && c.final == null;
+  set('#bRinseBuret', !mid); set('#bFill', !mid);
+  set('#bRead', b.filled);
+  const titr = b.filled && c.final == null && (c.loc === 'buret' ? !!f : true);
+  set('#bStream', titr); set('#bDrop', titr); set('#bHalf', titr); set('#bWatch', !!f && ff <= 0); set('#bBackPlate', c.loc === 'buret' && c.final == null);
+  $('#bStream').textContent = streaming ? 'Release to close' : (c.loc === 'buret' && f ? 'Hold: open stopcock' : 'Hold: flush tip into waste');
+  $('#bNext').classList.toggle('hide', c.final == null);
+  $('#bDiscard').disabled = !(w.solid > 0);
+  $('#trialLbl').textContent = 'Trial ' + c.n;
+  // steps
+  const st = [['Weigh', w.rec != null], ['Into flask', w.transferred], ['Water + acid', !!f && f.water >= 24 && f.acid >= 5], ['Heat 55–65 °C', !!f && (f.maxT >= 55)], ['Buret ready', b.filled && !b.bubble || c.initial != null], ['Initial reading', c.initial != null], ['Titrate to pink', !!f && f.E <= 1e-12 && c.delivered > 0], ['Final reading', c.final != null]];
+  let nowSet = false; $('#steps').innerHTML = st.map(([t, d]) => { let cls = d ? 'done' : ''; if (!d && !nowSet) { cls = 'now'; nowSet = true; } return `<li class="${cls}">${d ? '✓ ' : ''}${t}</li>`; }).join('');
+  $('#supply').textContent = kind() === 'unk' ? (isPractice() ? 'Practice unknown.' : 'Unknown left in your vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g (enough for about 7 trials).') : 'Pure anhydrous Na₂C₂O₄ (primary standard).';
+}
+function act(){ save(); updateButtons(); renderNotebook(); draw(); }
+
+// ------------------------------------------------------------------ simulation loop
+let last = performance.now(), acc = 0, lastLabel = '', tempWarned = '';
+function loop(now){ let dt = Math.min(0.25, (now - last) / 1000); last = now; tick(dt); requestAnimationFrame(loop); }
+window.__vpAdvance = (sec) => { for (let t = 0; t < sec; t += 0.1) tick(0.1); }; // test hook: advance real seconds
+function tick(dt){
+  if (!document.hidden) { S.seconds += dt; if (isPractice()) S.practiceSeconds += dt; }
+  if (['practice','p1','p2'].includes(S.mode) && cur()) {
+    let simDt = dt * SPEED; if (ff > 0) { const step = Math.min(ff, dt * 6 * SPEED); ff -= step; simDt = step; if (ff <= 0) { $('#bWatch').disabled = false; ff = 0; watchDone(); } }
+    const c = cur(), f = c.flask;
+    if (streaming) deliver(E.STREAM * simDt, true);
+    if (f) { f.onPlate = c.loc === 'plate';
+      const n = Math.max(1, Math.ceil(simDt / 0.05)); for (let i = 0; i < n; i++) E.step(f, simDt / n, ctx().plateOn);
+      const lk = E.look(f); const colored = lk.pink > 0.14 || lk.brown > 0.12; c.pink = colored && lk.brown <= 0.12 ? c.pink + simDt : 0;
+      if (lk.label !== lastLabel && c.loc === 'buret') { lastLabel = lk.label; colorNote(c, f, lk); }
+      tempNotes(c, f); }
+    acc += dt; if (acc > 0.12) { acc = 0; draw(); gauges(); updateButtons(); }
+    saveT += dt; if (saveT > 2) { saveT = 0; save(); }
+  } }
+function colorNote(c, f, lk){ if (c.final != null) return;
+  if (lk.brown > 0.12) { say('The solution looks <b>' + lk.label + '</b>.', 'bad', 'That is MnO₂. It forms when KMnO₄ is added faster than it can react (too fast at the start, or too cool). Reheat a few seconds and wait. If it does not clear quickly, discard the trial.'); if (!c.flags.includes('MnO2 formed')) c.flags.push('MnO2 formed'); return; }
+  if (lk.purple > 0.5 && f.E <= 1e-12) { say('The solution is <b>' + lk.label + '</b> and it is not fading.', 'bad', 'You went past the endpoint. Read the final volume anyway and record it, or discard the trial. Next time slow down to drops when the color starts to linger.'); return; }
+  if (lk.label === 'colorless' && c.delivered > 0) { say('The solution is <b>colorless</b> again.', '', c.delivered < 0.7 ? 'Good. The Mn²⁺ made now speeds up the reaction, so you can add titrant faster.' : 'Keep going.'); return; }
+  if (lk.pink > 0.14) say('The solution is <b>' + lk.label + '</b>.', '', f.E <= 1e-12 ? 'Is this the endpoint? A very light pink that lasts 30 s is the endpoint. Use ⏩ Watch 30 s.' : 'Swirl and watch whether it fades.');
+}
+function tempNotes(c, f){ let k = ''; if (c.loc === 'buret' && c.delivered > 0 && f.T < 50 && f.E > 0) k = 'cold'; else if (f.T > 80) k = 'hot';
+  if (k === tempWarned) return; tempWarned = k;
+  if (k === 'cold') say('The thermometer reads ' + f.T.toFixed(1) + ' °C.', 'warn', 'Below 50 °C the reaction slows and MnO₂ can form. Move the flask back to the hot plate for a moment.');
+  if (k === 'hot') { say('Steam is rising and tiny bubbles form at ' + f.T.toFixed(0) + ' °C.', 'bad', 'Too hot: oxalate starts to break down above about 85 °C, which lowers the volume you need. Take it off the hot plate.'); if (!c.flags.includes('overheated')) c.flags.push('overheated'); } }
+function watchDone(){ const c = cur(), f = c.flask; if (!f) return; const lk = E.look(f);
+  if (c.pink >= 30) say('After 30 s the solution is still <b>' + lk.label + '</b>.', lk.purple > 0.3 ? 'warn' : 'ok', lk.purple > 0.3 ? 'It lasts, but it is too dark: you went past the endpoint.' : 'That is the endpoint. Read and record the final volume.');
+  else say('After watching, the solution is <b>' + lk.label + '</b>.', '', lk.pink > 0.14 ? 'Keep watching.' : (c.delivered > 0 ? 'The color faded, so you are not at the endpoint yet. Add more.' : 'Nothing added yet.'));
+  act(); }
+function gauges(){ const c = cur(), f = c && c.flask; $('#gT').textContent = f ? f.T.toFixed(1) + ' °C' : '—'; $('#gC').textContent = f ? E.look(f).label : '—'; $('#gSw').style.background = f ? flaskColor(f) : '#fff'; $('#gP').textContent = f && c.pink > 0 ? Math.floor(c.pink) + ' s' : '—';
+  const m = Math.floor(S.seconds / 60); $('#clock').textContent = 'Your time in the lab: ' + m + ' min.'; }
+
+// ------------------------------------------------------------------ drawing
+function mix(a, b, t){ const p = x => [parseInt(x.slice(1,3),16), parseInt(x.slice(3,5),16), parseInt(x.slice(5,7),16)]; const A = p(a), B = p(b); return 'rgb(' + A.map((v,i) => Math.round(v + (B[i]-v)*t)).join(',') + ')'; }
+function flaskColor(f){ if (!f) return null; const lk = E.look(f); let col = '#f8fafc'; if (f.water + f.acid < 1) return '#ffffff';
+  col = mix('#e0f2fe', '#f472b6', Math.min(1, lk.pink)); if (lk.purple > 0) col = mix('#f472b6', '#6b21a8', lk.purple);
+  if (lk.brown > 0) col = mix(col.startsWith('#') ? col : '#e0f2fe', '#92400e', Math.min(0.9, lk.brown));
+  return col; }
+function draw(){ const c = cur(); if (!c) return; const b = ctx().buret, f = c.flask, w = c.w;
+  let s = '';
+  // bench + tile
+  s += `<rect x="0" y="380" width="640" height="60" fill="#d6d3d1"/><rect x="0" y="376" width="640" height="6" fill="#a8a29e"/>`;
+  // balance
+  s += `<g><rect x="20" y="300" width="150" height="76" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="40" y="345" width="110" height="22" rx="4" fill="#0f172a"/><text x="144" y="362" fill="#4ade80" font-family="ui-monospace,Menlo,monospace" font-size="16" text-anchor="end">${(f && !w.paper && false) ? '' : balanceReading().toFixed(4)} g</text>
+    <rect x="35" y="292" width="120" height="10" rx="3" fill="#94a3b8"/>`;
+  if (w.paper && !w.paperGone && (!w.transferred || !w.rinsed)) s += `<path d="M48 291 L95 283 L142 291 Z" fill="#fff" stroke="#cbd5e1"/>`;
+  if (w.solid > 0 && !w.transferred) { const hgt = Math.min(14, 4 + w.solid * 30); s += `<path d="M${95 - hgt * 1.4} 288 Q95 ${288 - hgt} ${95 + hgt * 1.4} 288 Z" fill="#fff" stroke="#94a3b8"/>`; }
+  s += `<text x="95" y="396" text-anchor="middle" font-size="13" fill="#44403c">analytical balance</text></g>`;
+  // reagent bottle
+  s += `<g><rect x="192" y="318" width="34" height="58" rx="6" fill="#7e22ce" opacity=".85"/><rect x="198" y="306" width="22" height="14" fill="#334155"/><text x="209" y="350" font-size="9" fill="#fff" text-anchor="middle">KMnO₄</text></g>`;
+  // hot plate
+  const hot = ctx().plateOn; s += `<g><rect x="250" y="352" width="140" height="26" rx="6" fill="#475569"/><rect x="258" y="344" width="124" height="10" rx="3" fill="${hot ? '#f87171' : '#94a3b8'}"/>${hot ? '<rect x="258" y="344" width="124" height="10" rx="3" fill="#ef4444" opacity=".6"><animate attributeName="opacity" values=".3;.8;.3" dur="1.6s" repeatCount="indefinite"/></rect>' : ''}<circle cx="372" cy="365" r="6" fill="${hot ? '#fde047' : '#cbd5e1'}"/><text x="320" y="396" text-anchor="middle" font-size="13" fill="#44403c">hot plate</text></g>`;
+  // ring stand + buret
+  s += `<rect x="560" y="40" width="8" height="338" fill="#64748b"/><rect x="520" y="370" width="100" height="10" rx="3" fill="#475569"/><rect x="495" y="90" width="70" height="7" fill="#64748b"/>`;
+  const bx = 482, by0 = 40, by25 = 280; const yv = v => by0 + (v / 25) * (by25 - by0);
+  s += `<rect x="${bx}" y="22" width="22" height="270" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>`;
+  if (b.filled) { const yl = Math.max(22, yv(Math.min(25.6, b.r))); s += `<rect x="${bx + 2}" y="${yl}" width="18" height="${292 - yl}" fill="#6b21a8" opacity=".9"/>`; }
+  for (let v = 0; v <= 25; v++) { const y = yv(v); s += `<line x1="${bx}" x2="${bx + (v % 5 ? 6 : 11)}" y1="${y}" y2="${y}" stroke="#334155" stroke-width="${v % 5 ? .7 : 1.2}"/>`; if (v % 5 === 0) s += `<text x="${bx - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="#334155">${v}</text>`; }
+  s += `<rect x="${bx - 6}" y="292" width="34" height="9" rx="3" fill="#1e293b"/><path d="M${bx + 11} 301 v18" stroke="#94a3b8" stroke-width="4"/>${b.filled ? `<path d="M${bx + 11} 301 v18" stroke="#6b21a8" stroke-width="2"/>` : ''}`;
+  if (b.bubble && b.filled) s += `<circle cx="${bx + 11}" cy="311" r="2.6" fill="#fff" stroke="#94a3b8"/>`;
+  if (streaming) s += `<path d="M${bx + 11} 320 v${c.loc === 'buret' && f ? 30 : 40}" stroke="#7e22ce" stroke-width="2.4"><animate attributeName="stroke-dasharray" values="4,3;3,4" dur=".3s" repeatCount="indefinite"/></path>`;
+  // white tile
+  s += `<rect x="440" y="370" width="110" height="7" fill="#fff" stroke="#e5e7eb"/>`;
+  // waste beaker if no flask under buret
+  if (!(f && c.loc === 'buret')) s += `<g><path d="M473 340 h40 v36 h-40 z" fill="rgba(226,232,240,.6)" stroke="#64748b"/><text x="493" y="335" font-size="10" text-anchor="middle" fill="#475569">waste</text></g>`;
+  // flask
+  if (f) { const fx = c.loc === 'buret' ? bx + 11 : 320, fy = c.loc === 'buret' ? 376 : 344; const col = flaskColor(f), vol = f.water + f.acid + f.added, lvl = Math.min(44, 8 + vol * 0.55);
+    s += `<g transform="translate(${fx} ${fy}) scale(1.2) translate(${-fx} ${-fy})"><path d="M${fx - 8} ${fy - 62} h16 v18 l26 44 h-68 l26 -44 z" fill="rgba(241,245,249,.5)" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>`;
+    if (vol > 0.5) { const yTop = fy - lvl, half = 34 - Math.max(0, (lvl - 0) * 0.55) + 0; const wTop = Math.max(10, 34 - (lvl * (26 / 44))); s += `<path d="M${fx - wTop} ${yTop} h${wTop * 2} L${fx + 34} ${fy} h-68 z" fill="${col}" opacity=".92"/>`; }
+    else if (w.transferred) s += `<path d="M${fx - 12} ${fy - 2} Q${fx} ${fy - 9} ${fx + 12} ${fy - 2} Z" fill="#fff" stroke="#94a3b8"/>`;
+    s += `<path d="M${fx + 4} ${fy - 74} L${fx + 12} ${fy - 6}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><text x="${fx + 22}" y="${fy - 64}" font-size="12" font-weight="700" fill="#b91c1c">${f.T.toFixed(0)} °C</text>`;
+    if (f.T > 78) s += `<path d="M${fx - 4} ${fy - 70} q-6 -10 0 -20 q6 -10 0 -20" stroke="#cbd5e1" stroke-width="3" fill="none" opacity=".8"/>`;
+    s += `</g>`; }
+  s += `<text x="${bx + 11}" y="15" font-size="12" text-anchor="middle" fill="#334155">buret</text>`;
+  $('#scene').innerHTML = s;
+  const narrow = matchMedia('(max-width:860px)').matches; $('#scene').setAttribute('viewBox', narrow && station === 'buret' ? '380 0 260 420' : narrow && station === 'flask' ? '170 220 300 200' : '0 0 640 440');
+  $('#scene').setAttribute('aria-label', 'Lab bench. Balance reads ' + balanceReading().toFixed(4) + ' g. ' + (f ? 'Flask ' + (c.loc === 'buret' ? 'under the buret' : 'on the hot plate') + ', ' + E.look(f).label + ', ' + f.T.toFixed(0) + ' °C. ' : '') + (b.filled ? 'Buret filled.' : 'Buret empty.'));
+}
+
+// ------------------------------------------------------------------ dialog
+function openDlg(html){ $('#dlgBody').innerHTML = html; const d = $('#dlg'); if (!d.open) d.showModal(); const x = $('#dlgX'); if (x) x.onclick = closeDlg; }
+function closeDlg(){ const d = $('#dlg'); if (d.open) d.close(); }
+
+// ------------------------------------------------------------------ safety
+const SAFETY = [
+  {q:'You get a few drops of KMnO₄ solution on your hand. What do you do?', o:['Flush with water right away (15 minutes for skin or eyes); for a brown stain, rinse with hydroxylamine hydrochloride, then water','Wipe it off with a paper towel and keep working','Neutralize it with baking soda','Rinse it with 6 M H₂SO₄ to dissolve the stain'], a:0,
+   why:['Right. KMnO₄ damages skin and eyes; flush first. Hydroxylamine hydrochloride removes the brown stain.','Wiping leaves the oxidizer on your skin. Flush with water.','Baking soda is for acid spills. KMnO₄ is an oxidizer, not an acid; flush with water.','Never put concentrated acid on skin. Flush with water.']},
+  {q:'You spill some 6.0 M H₂SO₄ on the bench. What is the first step?', o:['Neutralize it (sodium bicarbonate), then clean it up','Wipe it up with a dry paper towel','Dilute it by pouring DI water on it and leave it','Add KMnO₄ to see if it reacts'], a:0,
+   why:['Right. The manual says to neutralize a sulfuric acid spill, then clean it up.','Dry towels can tear and leave acid on the bench and your hands. Neutralize first.','Leaving it is unsafe. Neutralize, then clean up.','Never mix chemicals to test a spill.']},
+  {q:'Where do the titrated solutions from this experiment go?', o:['Aqueous inorganic waste','Down the sink with lots of water','Halogenated organic waste','Solid waste'], a:0,
+   why:['Right. The solutions contain dissolved Mn²⁺, sulfate and leftover permanganate in water: aqueous inorganic waste.','Manganese and permanganate do not go down the drain.','There is no halogen-containing organic compound here.','The waste is a solution, not a solid.']},
+  {q:'Why do we heat the oxalate solution to 55–65 °C, and not hotter?', o:['The reaction is slow at room temperature, but oxalate breaks down if it gets much hotter','Heat makes the pink endpoint darker','Boiling removes the sulfuric acid','The buret reads more accurately when the flask is hot'], a:0,
+   why:['Right. Heat speeds the slow reaction; too much heat decomposes oxalate and ruins the result.','Temperature is about reaction speed, not endpoint color.','Boiling does not remove sulfuric acid, and boiling is not wanted.','The buret is not heated; the flask is.']},
+  {q:'What should you do with the hot flask?', o:['Handle it with a flask grip or tongs and keep the hot plate cord and paper away','Hold it with your bare hand briefly','Cool it fast under cold tap water before titrating','Leave the hot plate on high with no flask on it'], a:0,
+   why:['Right. Use a grip or tongs; keep paper, cords and the stock bottle away from the hot plate.','Glass at 60 °C can burn you. Use a grip or tongs.','Cooling it defeats the purpose; it must stay above 50 °C.','An unattended hot plate is a fire and burn hazard.']}];
+let safeAns = {};
+function renderSafety(){ const box = $('#safetyQs'); box.innerHTML = '';
+  SAFETY.forEach((it, qi) => { const order = it.o.map((_, i) => i).sort(() => Math.random() - 0.5); const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<b>${qi + 1}. ${it.q}</b>` + order.map(i => `<button class="btn opt" data-q="${qi}" data-i="${i}">${it.o[i]}</button>`).join('') + `<div class="fb" id="sf${qi}" role="status"></div>`; box.append(d); });
+  $$('#safetyQs .opt').forEach(b => b.onclick = () => { const qi = +b.dataset.q, i = +b.dataset.i, it = SAFETY[qi]; S.safety.attempts++;
+    const fb = $('#sf' + qi); if (i === it.a) { b.classList.add('right'); fb.className = 'fb ok'; fb.textContent = '✓ ' + it.why[i]; safeAns[qi] = true; $$(`#safetyQs .opt[data-q="${qi}"]`).forEach(x => x.disabled = true); }
+    else { b.classList.add('wrong'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✗ ' + it.why[i] + ' Try again.'; S.safety.wrong++; }
+    if (SAFETY.every((_, k) => safeAns[k])) { S.safety.passed = true; $('#safetyMsg').innerHTML = '<b>Safety Check passed.</b> Part I is unlocked.'; log('safety passed'); refreshModes(); }
+    save(); });
+  if (S.safety.passed) $('#safetyMsg').innerHTML = 'You already passed. You can review the questions any time.'; }
+
+// ------------------------------------------------------------------ results
+const RES_FIELDS = [['avg','Average'],['sd','Standard deviation (s)'],['suspect','Suspected outlier'],['gcrit','G critical'],['gexp','G experimental'],['finalAvg','Final average'],['finalSd','Final standard deviation']];
+function partTrials(pn){ return isPracticeRes() ? S.practice.trials.filter(t => t.kind === (pn === 1 ? 'std' : 'unk')) : S.parts[pn].trials; }
+let resPractice = false; const isPracticeRes = () => resPractice;
+function renderResults(){
+  const hasPractice = S.practice.trials.length > 0;
+  $('#resMode').innerHTML = hasPractice ? `<label style="white-space:nowrap"><input type="checkbox" id="rp" ${resPractice ? 'checked' : ''}> Use my practice trials (checked for you, not graded)</label>` : '';
+  if ($('#rp')) $('#rp').onchange = e => { resPractice = e.target.checked; renderResults(); };
+  renderPart(1); renderPart(2); renderPost(); renderClean(); renderRecord(); }
+function renderPart(pn){ const box = $('#res' + pn), list = partTrials(pn), P = resPractice ? (S['pres' + pn] = S['pres' + pn] || {}) : (S.parts[pn].results = S.parts[pn].results || {}), locked = !resPractice && S.parts[pn].locked;
+  P.trials = P.trials || {}; const good = list.map((t, i) => [t, i]).filter(([t]) => t.status === 'done');
+  P.used = P.used || []; P.seen = P.seen || []; if (!locked) good.forEach(([, i]) => { if (!P.seen.includes(i)) { P.seen.push(i); if (!P.used.includes(i)) P.used.push(i); } }); P.used.sort((a, b) => a - b);
+  const unit = pn === 1 ? 'M' : '%', what = pn === 1 ? 'Molarity of KMnO₄ (M)' : '% Na₂C₂O₄';
+  let h = `<h3 style="margin:0 0 4px">${pn === 1 ? 'Part I: Standardization of KMnO₄' : 'Part II: % Na₂C₂O₄ in the unknown'}${locked ? ' <span class="tag ok">submitted</span>' : ''}</h3>`;
+  if (!good.length) { box.innerHTML = h + '<p class="muted">No finished trials yet.</p>'; return; }
+  if (pn === 2) h += `<div class="row"><label class="f">Molarity of KMnO₄ you are using (your Part I final average, M)<input data-k="molarityUsed" class="num" value="${P.molarityUsed ?? ''}" ${locked ? 'disabled' : ''}></label></div>`;
+  h += `<div class="scroll"><table class="nb"><thead><tr><th>Use?</th><th>Trial</th><th>Mass (g)</th><th>Net volume (mL)</th><th>${what}</th></tr></thead><tbody>`;
+  good.forEach(([t, i]) => { const r = P.trials[i] || {}; h += `<tr><td><input type="checkbox" data-use="${i}" ${P.used.includes(i) ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Use trial ${t.n}" style="width:22px;height:22px"></td><td>${t.n}</td><td>${t.massTxt}</td>
+    <td><input class="num" data-t="${i}" data-f="vol" value="${r.vol ?? ''}" ${locked ? 'disabled' : ''} aria-label="Trial ${t.n} net volume"><div class="fb" id="fb${pn}-${i}-vol"></div></td>
+    <td><input class="num" data-t="${i}" data-f="result" value="${r.result ?? ''}" ${locked ? 'disabled' : ''} aria-label="Trial ${t.n} ${what}"><div class="fb" id="fb${pn}-${i}-result"></div></td></tr>`; });
+  h += '</tbody></table></div><div class="res-grid" style="margin-top:8px">';
+  RES_FIELDS.forEach(([k, lab]) => { h += `<label class="f">${lab}${k === 'gcrit' || k === 'gexp' ? '' : ' (' + unit + ')'}<input class="num" data-k="${k}" value="${P[k] ?? ''}" ${locked ? 'disabled' : ''}><span class="fb" id="fb${pn}-${k}"></span></label>`;
+    if (k === 'gexp') h += `<label class="f">Outlier decision<select data-k="decision" ${locked ? 'disabled' : ''}><option value="">choose</option><option value="reject" ${P.decision === 'reject' ? 'selected' : ''}>Rejected</option><option value="accept" ${P.decision === 'accept' ? 'selected' : ''}>Accepted (kept)</option></select><span class="fb" id="fb${pn}-decision"></span></label>`; });
+  h += `</div><p class="small muted">Report your final answer as average ± s: round s to 1 significant figure and the average to the same decimal place (enter unrounded values above if you like; both are accepted).</p><div class="row">`;
+  if (resPractice) h += `<button class="btn primary" data-check="${pn}">Check my math</button>`;
+  else if (!locked) h += `<button class="btn primary" data-submit="${pn}">Submit Part ${pn === 1 ? 'I' : 'II'}</button><span class="small muted">You cannot change it after you submit.</span>`;
+  h += `<button class="btn hint" data-rhint="${pn}">💡 Formula help</button></div><div id="rh${pn}" class="obs hide"></div>`;
+  box.innerHTML = h;
+  box.querySelectorAll('input[data-t]').forEach(inp => inp.oninput = () => { const i = +inp.dataset.t; (P.trials[i] = P.trials[i] || {})[inp.dataset.f] = numOrNull(inp.value); save(); });
+  box.querySelectorAll('[data-k]').forEach(inp => inp.oninput = inp.onchange = () => { P[inp.dataset.k] = inp.dataset.k === 'decision' ? inp.value : numOrNull(inp.value); save(); });
+  box.querySelectorAll('[data-use]').forEach(cb => cb.onchange = () => { const i = +cb.dataset.use; P.used = cb.checked ? [...new Set([...P.used, i])].sort((a, b) => a - b) : P.used.filter(x => x !== i); save(); });
+  const cb = box.querySelector('[data-check]'); if (cb) cb.onclick = () => checkPractice(pn, P, list);
+  const sb = box.querySelector('[data-submit]'); if (sb) sb.onclick = () => submitPart(pn, P);
+  box.querySelector('[data-rhint]').onclick = () => { const d = $('#rh' + pn); d.classList.toggle('hide'); d.innerHTML = pn === 1 ?
+    '<b>Molarity:</b> mol Na₂C₂O₄ = mass ÷ 133.998 g/mol → mol MnO₄⁻ = mol C₂O₄²⁻ × 2/5 → M = mol MnO₄⁻ ÷ (net volume in L).<br><b>Grubbs:</b> G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s, using the average and s of <i>all</i> trials. The suspect is the value farthest from the average. Round G<sub>exp</sub> to 3 decimals; reject if G<sub>exp</sub> &gt; G<sub>crit</sub> (4 values 1.463, 5: 1.672, 6: 1.822, 7: 1.938, 8: 2.032). If rejected, recalculate the average and s without it.'
+    : '<b>% Na₂C₂O₄:</b> mol MnO₄⁻ = M × net volume (L) → mol C₂O₄²⁻ = mol MnO₄⁻ × 5/2 → mass Na₂C₂O₄ = mol × 133.998 g/mol → % = mass Na₂C₂O₄ ÷ sample mass × 100.<br>Use your Part I final average molarity with all its digits. Grubbs works the same way as in Part I.'; };
+}
+const numOrNull = v => { v = String(v).trim().replace(/×10\^?/i, 'e'); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : v; };
+function checkPractice(pn, P, list){ const tr = practiceTruth(); const used = P.used.filter(i => list[i] && list[i].status === 'done');
+  if (used.length < 4) { alert('Choose at least 4 good trials.'); return; }
+  const Mu = pn === 2 ? (+P.molarityUsed || tr.M) : null; const vals = [];
+  used.forEach(i => { const t = list[i], vol = t.final - t.initial, val = pn === 1 ? E.molarityFor(t.mass, vol) : E.percentFor(t.mass, vol, Mu); vals.push(val); const r = P.trials[i] || {};
+    mark(`fb${pn}-${i}-vol`, r.vol != null && Math.abs(r.vol - vol) < 0.0051, 'net volume = final − initial = ' + vol.toFixed(2) + ' mL');
+    mark(`fb${pn}-${i}-result`, r.result != null && Math.abs(r.result - val) / val < 0.001, (pn === 1 ? val.toFixed(6) + ' M' : val.toFixed(3) + ' %')); });
+  const g = E.grubbs(vals); const want = {avg:g.avg, sd:g.sd, suspect:g.suspect, gcrit:g.gcrit, gexp:g.gexp, finalAvg:g.finalAvg, finalSd:g.finalSd}; const tol = {avg:.002, sd:.03, suspect:.001, gcrit:.001, gexp:.01, finalAvg:.002, finalSd:.03};
+  Object.keys(want).forEach(k => { const v = P[k]; let ok = typeof v === 'number' && Math.abs(v - want[k]) / Math.abs(want[k] || 1) <= tol[k]; if (k === 'finalSd' && typeof v === 'number' && Math.abs(v - E.round1sf(want[k])) < 1e-12) ok = true; mark(`fb${pn}-${k}`, ok, (k === 'gexp' || k === 'gcrit') ? want[k].toFixed(3) : (+want[k]).toPrecision(5)); });
+  mark(`fb${pn}-decision`, (P.decision === 'reject') === g.reject && !!P.decision, g.reject ? 'Rejected: Gexp > Gcrit' : 'Kept: Gexp ≤ Gcrit');
+  const rp = E.reportPair(g.finalAvg, g.finalSd); const d = $('#rh' + pn); d.classList.remove('hide'); d.className = 'obs'; d.innerHTML = `Report it as <b>${rp.avg} ± ${rp.sd} ${pn === 1 ? 'M' : '%'}</b>. True practice value: ${pn === 1 ? tr.M + ' M' : tr.pct + ' %'}. %RSD = s ÷ average × 100 = ${g.rsd.toFixed(2)} %.`; }
+function mark(id, ok, want){ const el = document.getElementById(id); if (!el) return; el.className = 'fb ' + (ok ? 'ok' : 'bad'); el.textContent = ok ? '✓ correct' : '✗ should be ' + want; }
+function submitPart(pn, P){ const list = S.parts[pn].trials; const used = P.used.filter(i => list[i] && list[i].status === 'done');
+  if (used.length < 4) { alert('Choose at least 4 good trials (you have ' + used.length + ').'); return; }
+  if (pn === 2 && !S.parts[1].locked) { alert('Submit Part I first. Part II uses your Part I molarity.'); return; }
+  const blanks = RES_FIELDS.filter(([k]) => P[k] == null).length + (P.decision ? 0 : 1) + used.filter(i => !P.trials[i] || P.trials[i].vol == null || P.trials[i].result == null).length;
+  if (!confirm((blanks ? 'You have ' + blanks + ' blank box(es). ' : '') + 'Submit Part ' + (pn === 1 ? 'I' : 'II') + '? You cannot change it after this.')) return;
+  P.used = used; S.parts[pn].locked = true; S.parts[pn].submittedAt = Date.now(); log('submitted part ' + pn); save(); renderResults(); }
+function renderPost(){ const box = $('#postCard'); const t = truth(); const done = S.parts[1].locked && S.parts[2].locked;
+  if (resPractice) { box.innerHTML = '<h3 style="margin-top:0">After you submit</h3><p class="muted">Uncheck “practice trials” to see your graded parts.</p>'; return; }
+  if (!done || !t) { box.innerHTML = '<h3 style="margin-top:0">🎯 Accuracy and precision</h3><p class="muted">After you submit Parts I and II, you will see the true values and calculate your % error, absolute error and %RSD.</p>'; return; }
+  const p = S.post; const r1 = S.parts[1].results, r2 = S.parts[2].results;
+  box.innerHTML = `<h3 style="margin-top:0">🎯 Accuracy and precision</h3>
+   <p>True molarity of your KMnO₄ batch: <b>${t.M.toFixed(5)} M</b>. True % Na₂C₂O₄ in your unknown: <b>${t.pct.toFixed(2)} %</b>.</p>
+   <p class="small muted">Use your own final averages and final standard deviations (${r1.finalAvg ?? '?'} M ± ${r1.finalSd ?? '?'}; ${r2.finalAvg ?? '?'} % ± ${r2.finalSd ?? '?'}). Copy these into your post-lab report too.</p>
+   <div class="res-grid">
+    <label class="f">Part I % error<input class="num" data-p="err1" value="${p.err1 ?? ''}"><span class="fb" id="pf-err1"></span></label>
+    <label class="f">Part I %RSD<input class="num" data-p="rsd1" value="${p.rsd1 ?? ''}"><span class="fb" id="pf-rsd1"></span></label>
+    <label class="f">Part II absolute error (% points)<input class="num" data-p="abs2" value="${p.abs2 ?? ''}"><span class="fb" id="pf-abs2"></span></label>
+    <label class="f">Part II % error<input class="num" data-p="err2" value="${p.err2 ?? ''}"><span class="fb" id="pf-err2"></span></label>
+    <label class="f">Part II %RSD<input class="num" data-p="rsd2" value="${p.rsd2 ?? ''}"><span class="fb" id="pf-rsd2"></span></label></div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" id="pCheck">Check</button><button class="btn hint" id="pHint">💡 Formulas</button></div><div class="obs hide" id="pH">% error = |your value − true value| ÷ true value × 100. Absolute error = |your % − true %| (in percentage points). %RSD = s ÷ average × 100 (use your final s and final average).</div>`;
+  box.querySelectorAll('[data-p]').forEach(i => i.oninput = () => { S.post[i.dataset.p] = numOrNull(i.value); save(); });
+  $('#pHint').onclick = () => $('#pH').classList.toggle('hide');
+  $('#pCheck').onclick = () => { const a1 = +r1.finalAvg, s1 = +r1.finalSd, a2 = +r2.finalAvg, s2 = +r2.finalSd; S.post.checks = (S.post.checks || 0) + 1;
+    const want = {err1:Math.abs(a1 - t.M) / t.M * 100, rsd1:s1 / a1 * 100, abs2:Math.abs(a2 - t.pct), err2:Math.abs(a2 - t.pct) / t.pct * 100, rsd2:s2 / a2 * 100};
+    Object.entries(want).forEach(([k, v]) => { const g = S.post[k]; const ok = typeof g === 'number' && Math.abs(g - v) <= Math.max(0.02 * Math.abs(v), 0.006); mark('pf-' + k, ok, v.toFixed(2)); }); save(); }; }
+const CLEAN = [{q:'How do you clean the purple-brown stains out of the buret and glassware at the end?', o:['Rinse with a few drops of hydroxylamine hydrochloride, then rinse well with DI water','Scrub with a buret brush and soap only','Rinse with 6 M H₂SO₄','Leave the KMnO₄ in the buret for the next class'], a:0,
+  why:['Right. Hydroxylamine hydrochloride reduces the brown MnO₂/permanganate stain so it rinses away; finish with DI water.','Soap does not remove MnO₂ stains well.','Acid alone does not remove the stain, and it adds a hazard.','Permanganate degrades and stains; always drain and clean.']},
+  {q:'Your buret still has 6 mL of KMnO₄ left. Where does it go?', o:['Aqueous inorganic waste','Back into the stock carboy','Down the sink','Trash can'], a:0, why:['Right. Leftover titrant is waste; it never goes back to the stock.','Never return used reagent to the stock: it could contaminate it.','Permanganate does not go down the drain.','Liquids never go in the trash.']}];
+function renderClean(){ const box = $('#cleanCard'); if (resPractice) { box.innerHTML = ''; return; }
+  const c = S.cleanup || {}; box.innerHTML = '<h3 style="margin-top:0">🧽 Clean-up</h3>' + (c.passed ? '<p>✓ Clean-up done.</p>' : '<p class="muted">Answer both to finish your lab day.</p>');
+  if (c.passed) return; const ans = {};
+  CLEAN.forEach((it, qi) => { const d = document.createElement('div'); d.className = 'q'; d.innerHTML = `<b>${it.q}</b>` + it.o.map((o, i) => `<button class="btn opt" data-c="${qi}" data-i="${i}">${o}</button>`).join('') + `<div class="fb" id="cf${qi}"></div>`; box.append(d); });
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => { const qi = +b.dataset.c, i = +b.dataset.i, it = CLEAN[qi]; S.cleanup = S.cleanup || {tries:0}; S.cleanup.tries++;
+    const fb = $('#cf' + qi); if (i === it.a) { b.classList.add('right'); fb.className = 'fb ok'; fb.textContent = '✓ ' + it.why[i]; ans[qi] = true; } else { b.classList.add('wrong'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✗ ' + it.why[i]; }
+    if (ans[0] && ans[1]) { S.cleanup.passed = true; save(); setTimeout(renderResults, 900); } save(); }); }
+function buildRecord(){ const strip = p => ({trials:p.trials, results:p.results, locked:p.locked, submittedAt:p.submittedAt || null});
+  return {v:1, app:'exp5i-virtual', name:S.name, code:S.code, started:S.started, packed:Date.now(), minutes:Math.round(S.seconds / 60), practiceMinutes:Math.round(S.practiceSeconds / 60),
+    practiceTrials:S.practice.trials.length, safety:S.safety, cleanup:S.cleanup, hints:S.hints, moreUnknown:S.moreUnknown, unknownLeft:+S.unknownLeft.toFixed(3),
+    buretFlags:(S.graded.flags || []), part1:strip(S.parts[1]), part2:strip(S.parts[2]), post:S.post, log:S.log.slice(-250), ua:navigator.userAgent.slice(0, 80)}; }
+function renderRecord(){ const box = $('#recCard'); if (resPractice) { box.innerHTML = ''; return; }
+  const ready = S.parts[1].locked && S.parts[2].locked; const rec = E.packRecord(buildRecord());
+  box.innerHTML = `<h3 style="margin-top:0">📨 Lab Record</h3><p>${ready ? 'Copy this whole record and paste it into the Canvas assignment (or download it and upload the file).' : '<b>Not finished yet.</b> You can still send a partial record if Dr. Dan asks for one.'}</p>
+   <textarea class="recbox" id="rec" readonly aria-label="Your lab record">${rec}</textarea>
+   <div class="row" style="margin-top:8px"><button class="btn primary" id="cpy">Copy record</button><button class="btn" id="dl">Download record (.txt)</button><button class="btn lav" id="prt">Print notebook pages</button><span class="small muted" id="cpMsg" role="status"></span></div>
+   <details class="no-print" style="margin-top:10px"><summary class="small muted">Start over</summary><p class="small">Erases everything on this device, including your trials. Dr. Dan's code stays the same, so your batch and unknown do not change.</p><button class="btn red" id="wipe">Erase and start over</button></details>`;
+  $('#cpy').onclick = async () => { try { await navigator.clipboard.writeText(rec); $('#cpMsg').textContent = 'Copied.'; } catch (e) { $('#rec').select(); document.execCommand('copy'); $('#cpMsg').textContent = 'Copied (or press Ctrl/Cmd+C).'; } };
+  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rec + '\n'], {type:'text/plain'})); a.download = 'Exp5i-lab-record-' + (S.name || 'student').replace(/\W+/g, '-') + '.txt'; a.click(); };
+  $('#prt').onclick = printNotebook;
+  $('#wipe').onclick = () => { if (confirm('Erase all your work on this device?') && confirm('Really erase? This cannot be undone.')) { const n = S.name, c = S.code; S = fresh(); S.name = n; S.code = c; S.log.push([0, 'erased and restarted']); save(); location.reload(); } }; }
+function printNotebook(){ const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print.'); return; }
+  const tbl = (pn) => { const L = S.parts[pn].trials; return `<h2>${pn === 1 ? 'Table 1. Standardization of the Permanganate Solution' : 'Table 2. Analysis of an Oxalate Unknown'}</h2><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Trial</th><th>Mass (g)</th><th>Initial (mL)</th><th>Final (mL)</th><th>Status</th></tr>` + L.map(t => `<tr><td>${t.n}</td><td>${t.massTxt}</td><td>${t.initial ?? ''}</td><td>${t.final ?? ''}</td><td>${t.status}${t.reason ? ': ' + t.reason : ''}${(t.corrections || []).length ? '; corrected ' + t.corrections.map(c => c.field + ' ' + c.old + '→' + c.new).join(', ') : ''}</td></tr>`).join('') + '</table>'; };
+  w.document.write(`<!DOCTYPE html><title>Exp 5i notebook</title><body style="font-family:system-ui;margin:30px"><h1>Exp 5i Virtual Lab Practical</h1><p>Name: ${S.name || ''} &nbsp; Code: ${S.code || ''} &nbsp; Printed ${new Date().toLocaleString()}</p>${tbl(1)}${tbl(2)}<p style="margin-top:30px">Date: __________ Signature: ______________________</p></body>`); w.document.close(); w.focus(); w.print(); }
+
+// ------------------------------------------------------------------ start
+refreshModes(); if (S.mode) setMode(S.mode); requestAnimationFrame(loop);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopStream(); save(); } });
+})();
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>

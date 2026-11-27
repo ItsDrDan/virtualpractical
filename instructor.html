@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exp 5i Virtual Practical: Instructor</title>
+<style>
+:root{--ink:#1f2937;--muted:#5b6474;--line:#e5e7eb;--ok:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f5f3ff;line-height:1.45}
+.app{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 6px 24px rgba(31,41,55,.07);margin-top:14px}
+h1{margin:0;font-size:28px}h2{margin:0 0 8px;font-size:20px}h3{margin:14px 0 6px;font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px}
+input,select{min-height:42px;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px}
+textarea{width:100%;min-height:110px;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;font:13px ui-monospace,Menlo,monospace}
+.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:700;cursor:pointer;background:#e0e7ff;color:#1e3a8a}
+.btn.primary{background:#2f6fe0;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-size:12.5px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted)}.small{font-size:13px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:#f1f5f9;margin:1px 2px}
+.tag.bad{background:#fee2e2;color:#7f1d1d}.tag.warn{background:#fef3c7;color:#78350f}.tag.ok{background:#dcfce7;color:#14532d}
+.big{font-size:22px;font-weight:800}
+.code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:1px;background:#f5f3ff;padding:6px 12px;border-radius:10px;display:inline-block}
+.scroll{overflow-x:auto}
+.tabs{display:flex;gap:8px;margin-top:14px}.tab{flex:1;min-height:46px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;font-weight:700;cursor:pointer}.tab[aria-selected=true]{border-color:#7c3aed;background:#ede9fe}
+.hide{display:none!important}
+@media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body><div class="app">
+<div class="card"><h1>Exp 5i Virtual Practical: Instructor page</h1>
+<p class="muted small" style="margin:4px 0 0">Make a student's code, then grade the lab record they send back. Nothing leaves this browser. Student page: <a href="./">index.html</a>.</p></div>
+<div class="tabs no-print" role="tablist"><button class="tab" role="tab" data-t="make" aria-selected="true">1. Make a student code</button><button class="tab" role="tab" data-t="grade" aria-selected="false">2. Grade a lab record</button></div>
+
+<section id="make" class="card">
+  <h2>Make a student code</h2>
+  <p class="small muted">The code holds the true KMnO₄ molarity of the student's "batch" and the true % Na₂C₂O₄ of their unknown, like a carboy letter and vial number in the real practical. The student types it on the lab page. Leave the values blank for realistic random ones.</p>
+  <div class="row">
+    <label>Student (your label only)<input id="mkName" placeholder="Last, First"></label>
+    <label>KMnO₄ molarity (0.01960–0.02049)<input id="mkM" placeholder="random" inputmode="decimal" style="width:11em"></label>
+    <label>Unknown % Na₂C₂O₄ (12.00–36.99)<input id="mkP" placeholder="random" inputmode="decimal" style="width:11em"></label>
+    <button class="btn primary" id="mkGo">Make code</button>
+  </div>
+  <div id="mkOut" style="margin-top:12px"></div>
+  <h3>Codes made on this computer</h3><div id="mkList" class="scroll"></div>
+</section>
+
+<section id="grade" class="card hide">
+  <h2>Grade a lab record</h2>
+  <p class="small muted">Paste the student's whole record (it starts with EXP5I-RECORD:) or open the .txt file they downloaded.</p>
+  <textarea id="recIn" placeholder="EXP5I-RECORD:..."></textarea>
+  <div class="row no-print" style="margin-top:8px"><button class="btn primary" id="gGo">Grade</button><label class="btn" style="flex-direction:row;align-items:center">Open .txt file<input type="file" id="gFile" accept=".txt,text/plain" class="hide"></label><button class="btn" onclick="print()">Print</button></div>
+  <div id="gOut"></div>
+</section>
+</div>
+<script src="engine.js"></script>
+<script>
+(function(){
+const E = window.Exp5i, $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); $('#make').classList.toggle('hide', t.dataset.t !== 'make'); $('#grade').classList.toggle('hide', t.dataset.t !== 'grade'); });
+// ---------------- make
+const LKEY = 'vp5i.instructor.codes';
+const list = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } };
+function showList(){ const L = list(); $('#mkList').innerHTML = L.length ? '<table><tr><th>Made</th><th>Student</th><th>Code</th><th>M (true)</th><th>% (true)</th><th></th></tr>' + L.map((x, i) => `<tr><td>${new Date(x.t).toLocaleDateString()}</td><td>${esc(x.name)}</td><td><b>${x.code}</b></td><td>${x.M.toFixed(5)}</td><td>${x.pct.toFixed(2)}</td><td><button class="btn" data-del="${i}" style="min-height:32px;padding:2px 10px">remove</button></td></tr>`).join('') + '</table>' : '<p class="muted small">None yet.</p>';
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const L = list(); L.splice(+b.dataset.del, 1); localStorage.setItem(LKEY, JSON.stringify(L)); showList(); }); }
+$('#mkGo').onclick = () => { let M = $('#mkM').value.trim(), P = $('#mkP').value.trim();
+  M = M ? +M : +(0.0199 + Math.floor(Math.random() * 41) * 0.00001).toFixed(5); // 0.01990-0.02030, like the real carboys
+  P = P ? +P : +(14 + Math.random() * 18).toFixed(2);
+  let code; try { code = E.makeCode(M, P); } catch (e) { $('#mkOut').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; return; }
+  const r = E.readCode(code); const L = list(); L.unshift({t:Date.now(), name:$('#mkName').value.trim(), code, M:r.M, pct:r.pct}); localStorage.setItem(LKEY, JSON.stringify(L));
+  $('#mkOut').innerHTML = `<div>Give the student this code: <span class="code">${code}</span></div><p class="small">KMnO₄ ${r.M.toFixed(5)} M · unknown ${r.pct.toFixed(2)} % Na₂C₂O₄. You can always read these back from the code: paste any record in step 2, or retype the code here later.</p>`; showList(); };
+showList();
+// ---------------- grade
+$('#gFile').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { $('#recIn').value = t; $('#gGo').click(); }); };
+$('#gGo').onclick = () => { const u = E.unpackRecord($('#recIn').value); const out = $('#gOut');
+  if (u.error) { out.innerHTML = '<p class="bad">' + esc(u.error) + '</p>'; return; }
+  const rec = u.rec, truth = E.readCode(rec.code);
+  if (!truth || truth.practice) { out.innerHTML = '<p class="bad">This record has no valid student code (' + esc(rec.code) + '). It cannot be graded.</p>'; return; }
+  const g = E.grade(rec, truth);
+  let h = `<h3>${esc(rec.name)} <span class="muted small">code ${esc(rec.code)} · KMnO₄ ${truth.M.toFixed(5)} M · unknown ${truth.pct.toFixed(2)} %</span></h3>`;
+  h += u.intact ? '<p><span class="tag ok">Record intact</span></p>' : '<p><span class="tag bad">Record was edited after it was made (check value does not match). Ask the student for a fresh copy.</span></p>';
+  const flags = [];
+  if (!rec.part1.locked) flags.push(['bad', 'Part I not submitted']); if (!rec.part2.locked) flags.push(['bad', 'Part II not submitted']);
+  if (rec.moreUnknown) flags.push(['warn', 'Asked for more unknown ×' + rec.moreUnknown]);
+  (rec.buretFlags || []).forEach(f => flags.push(['warn', f]));
+  if (/erased/.test(JSON.stringify(rec.log || []))) flags.push(['warn', 'Erased and restarted at least once on this device']);
+  h += `<div class="row" style="gap:18px;align-items:flex-start"><div><div class="muted small">Virtual practical</div><div class="big">${g.raw.toFixed(1)} / 90</div><div class="small">= ${g.scaled60} / 60 toward the make-up</div></div>
+    <div><div class="muted small">Part I</div><div class="big">${g.p1.score.toFixed(1)} / 45</div></div><div><div class="muted small">Part II</div><div class="big">${g.p2.score.toFixed(1)} / 45</div></div>
+    <div class="small">Time in lab: ${rec.minutes} min (practice ${rec.practiceMinutes} min, ${rec.practiceTrials} practice trials)<br>Safety check: ${rec.safety && rec.safety.passed ? 'passed' : 'not passed'} (${rec.safety ? rec.safety.wrong : '?'} wrong tries)<br>Clean-up: ${rec.cleanup && rec.cleanup.passed ? 'done' : 'not done'} · Hints used: Part I ${rec.hints[1] || 0}, Part II ${rec.hints[2] || 0}</div></div>`;
+  if (flags.length) h += '<p>' + flags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('') + '</p>';
+  [1, 2].forEach(pn => { const P = rec['part' + pn], G = g['p' + pn];
+    h += `<h3>Part ${pn === 1 ? 'I: Standardization' : 'II: Unknown'}</h3><div class="scroll"><table><tr><th>Trial</th><th>Status</th><th>Mass notebook / balance</th><th>Initial notebook / true</th><th>Final notebook / true</th><th>Endpoint (mL past ideal)</th><th>Technique notes</th><th>Used</th></tr>`;
+    P.trials.forEach((t, i) => { const dI = t.initial != null && t.trueInitial != null ? t.initial - t.trueInitial : null, dF = t.final != null && t.trueFinal != null ? t.final - t.trueFinal : null;
+      const rd = (v, d) => v == null ? '—' : `${v} / ${(+d).toFixed(2)}` + (Math.abs(v - d) > 0.05 ? ' <span class="tag bad">off ' + (v - d).toFixed(2) + '</span>' : Math.abs(v - d) > 0.02 ? ' <span class="tag warn">' + (v - d).toFixed(2) + '</span>' : '');
+      const over = t.trueVol != null && t.idealVol != null && t.status === 'done' ? t.trueVol - t.idealVol : null;
+      const notes = [...(t.flags || [])]; if (t.maxMnO2 > 3e-6) notes.push('MnO₂ formed'); if (t.minT != null && t.minT < 50) notes.push('cooled to ' + t.minT + ' °C'); if (t.maxT > 85) notes.push('heated to ' + t.maxT + ' °C'); if (t.acid < 5) notes.push('no acid'); if (t.hints) notes.push(t.hints + ' hint(s)');
+      (t.corrections || []).forEach(c => notes.push('corrected ' + c.field + ' ' + c.old + '→' + c.new));
+      h += `<tr><td>${t.n}</td><td>${t.status}${t.reason ? ': ' + esc(t.reason) : ''}</td><td>${t.massTxt ?? '—'} / ${t.balance != null ? t.balance.toFixed(4) : '—'}${t.mass != null && t.balance != null && Math.abs(t.mass - t.balance) > 0.00005 ? ' <span class="tag bad">mismatch</span>' : ''}</td><td>${rd(t.initial, t.trueInitial)}</td><td>${rd(t.final, t.trueFinal)}</td><td>${over == null ? '—' : (over >= 0 ? '+' : '') + over.toFixed(3) + ' (' + esc(t.endLook || '') + ')'}</td><td class="small">${notes.map(esc).join('; ') || '—'}</td><td>${(P.results && (P.results.used || []).includes(i)) ? '✓' : ''}</td></tr>`; });
+    h += '</table></div>';
+    h += `<table style="margin-top:6px"><tr><th>Rubric item</th><th>Points</th><th>Earned</th><th>Detail</th></tr>` + G.items.map(it => `<tr><td>${esc(it.label)}</td><td>${+it.pts.toFixed(2)}</td><td class="${it.earned >= it.pts - 1e-6 ? 'ok' : it.earned > 0 ? '' : 'bad'}">${+it.earned.toFixed(2)}</td><td class="small">${esc(it.detail)}</td></tr>`).join('') + `<tr><th>Total</th><th>45</th><th>${G.score.toFixed(2)}</th><th></th></tr></table>`;
+    if (G.notes.length) h += '<p class="small">' + G.notes.map(esc).join('<br>') + '</p>';
+  });
+  // post values
+  const r1 = rec.part1.results || {}, r2 = rec.part2.results || {}, p = rec.post || {};
+  const want = {err1: Math.abs(r1.finalAvg - truth.M) / truth.M * 100, rsd1: r1.finalSd / r1.finalAvg * 100, abs2: Math.abs(r2.finalAvg - truth.pct), err2: Math.abs(r2.finalAvg - truth.pct) / truth.pct * 100, rsd2: r2.finalSd / r2.finalAvg * 100};
+  const lab = {err1:'Part I % error', rsd1:'Part I %RSD', abs2:'Part II absolute error', err2:'Part II % error', rsd2:'Part II %RSD'};
+  h += `<h3>Accuracy and precision the student calculated (for the post-lab report grade)</h3><table><tr><th>Value</th><th>Student</th><th>From their final numbers</th><th></th></tr>` + Object.keys(want).map(k => { const ok = typeof p[k] === 'number' && isFinite(want[k]) && Math.abs(p[k] - want[k]) <= Math.max(0.02 * Math.abs(want[k]), 0.006); return `<tr><td>${lab[k]}</td><td>${p[k] ?? '—'}</td><td>${isFinite(want[k]) ? want[k].toFixed(2) : '—'}</td><td class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</td></tr>`; }).join('') + '</table>';
+  h += `<h3>Make-up total</h3><div class="row"><label>Pre-lab formal report (/15)<input id="tPre" inputmode="decimal" style="width:7em"></label><label>Post-lab report (/25)<input id="tPost" inputmode="decimal" style="width:7em"></label><div><div class="muted small">Total</div><div class="big" id="tTot">—</div></div></div>`;
+  h += `<details style="margin-top:12px"><summary class="small muted">Activity log (${(rec.log || []).length} lines)</summary><pre class="small" style="white-space:pre-wrap">${esc((rec.log || []).map(([t, m]) => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + '  ' + m).join('\n'))}</pre></details>`;
+  out.innerHTML = h;
+  const tot = () => { const a = +$('#tPre').value || 0, b = +$('#tPost').value || 0; $('#tTot').textContent = (a + g.scaled60 + b).toFixed(1) + ' / 100'; };
+  $('#tPre').oninput = $('#tPost').oninput = tot; tot(); };
+})();
+</script>
+</body></html>
