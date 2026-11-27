@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exp 5i Virtual Lab Practical: Redox Titration</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="CHEM 1A make-up lab practical: standardize KMnO4 with sodium oxalate and find the percent sodium oxalate in an unknown.">
 <style>
 :root{--coral:#e0675a;--blue:#3b82f6;--teal:#14b8a6;--ink:#1f2937;--muted:#5b6474;--card:#fff;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--violet:#7c3aed}
@@ -17,7 +18,7 @@ button,input,select{font:inherit;font-size:16px}
 h1{margin:4px 0 2px;font-size:clamp(24px,4.4vw,38px);line-height:1.1}
 h1 .a{color:var(--coral)} h1 .b{background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:0;color:var(--muted)}
-.logo{flex:0 0 auto;width:92px;height:92px}
+.logo{flex:0 0 auto;width:104px;height:104px;object-fit:contain}
 .card{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 8px 30px rgba(31,41,55,.07);margin-top:14px}
 details.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details.how ul{margin:4px 0 6px;padding-left:20px}
@@ -88,6 +89,10 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .btn.ghost{background:transparent;color:#9f1239;border:1.5px solid #fecdd3}
 .foot{justify-content:space-between}
 .tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f6fe0;margin-left:6px;vertical-align:middle}
+.ic{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ic::before{content:"";flex:0 0 20px;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tab.ic::before{flex-basis:22px;width:22px;height:22px;color:#7c3aed;background:#7c3aed}
+.btn.chip.ic::before{flex-basis:17px;width:17px;height:17px}
 #bStream{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}.hero,.modes,.no-print,details.how{display:none!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.print-only{display:block!important}}
@@ -103,14 +108,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
     <h1><span class="a">Exp 5i</span> <span class="b">Virtual Lab Practical</span></h1>
     <p class="sub">Standardize KMnO₄ with sodium oxalate, then find the % Na₂C₂O₄ in your unknown.</p>
   </div>
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-    <rect x="44" y="4" width="12" height="52" rx="3" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
-    <rect x="46" y="22" width="8" height="33" fill="#7e22ce"/>
-    <rect x="40" y="56" width="20" height="5" rx="2" fill="#475569"/>
-    <path d="M50 61 v7" stroke="#475569" stroke-width="3"/>
-    <circle cx="50" cy="73" r="2.6" fill="#a21caf"/>
-    <path d="M38 76 h24 l12 20 h-48 z" fill="#fbcfe8" stroke="#db2777" stroke-width="2" stroke-linejoin="round"/>
-  </svg>
+  <img class="logo" src="logo.png" alt="" width="92" height="92">
 </header>
 
 <section class="card no-print">
@@ -154,9 +152,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         <p class="small muted" style="margin:6px 4px 0">Time on the bench runs 2× real time. <span id="clock"></span></p></div>
       <div class="panel card">
         <div class="tabs" role="tablist">
-          <button class="tab" role="tab" data-stn="balance">⚖️ Balance</button>
-          <button class="tab" role="tab" data-stn="flask">🔥 Flask</button>
-          <button class="tab" role="tab" data-stn="buret">🧪 Buret</button>
+          <button class="tab" role="tab" data-stn="balance">Balance</button>
+          <button class="tab" role="tab" data-stn="flask">Flask</button>
+          <button class="tab" role="tab" data-stn="buret">Buret</button>
         </div>
         <div class="gauges" aria-live="off">
           <div class="g"><small>Flask temp</small><b id="gT">—</b></div>
@@ -183,15 +181,15 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         </div>
         <div id="stn-buret" class="stn">
           <div class="grp">Buret</div>
-          <div class="row"><button class="btn" id="bRinseBuret">Rinse buret with KMnO₄</button><button class="btn" id="bFill">Fill buret</button><button class="btn" id="bRead">🔍 Read buret</button></div>
+          <div class="row"><button class="btn" id="bRinseBuret">Rinse buret with KMnO₄</button><button class="btn" id="bFill">Fill buret</button><button class="btn" id="bRead">Read buret</button></div>
           <div class="grp" id="gCock">Stopcock</div>
-          <div class="row pad"><button class="btn" id="bStream">Hold: open stopcock</button><button class="btn" id="bDrop">Add 1 drop</button><button class="btn" id="bHalf">Add ½ drop</button></div>
-          <div class="row"><button class="btn" id="bWatch">⏩ Watch 30 s</button><button class="btn" id="bBackPlate">Back to hot plate</button></div>
+          <div class="row pad"><button class="btn" id="bStream">Hold to open</button><button class="btn" id="bDrop">1 drop</button><button class="btn" id="bHalf">½ drop</button></div>
+          <div class="row"><button class="btn" id="bWatch">Watch 30 s</button><button class="btn" id="bBackPlate">Back to hot plate</button></div>
           <p class="stnnote" id="noteBur"></p>
         </div>
         <div class="row"><button class="btn hide" id="bNext">Finish trial → waste</button></div>
         <div class="obs" id="obs" role="status" aria-live="polite">Start at the ⚖️ Balance: weigh your first sample.</div>
-        <div class="row foot"><button class="btn chip hint" id="bHint">💡 Hint</button><button class="btn chip ghost" id="bDiscard">Discard this trial</button></div>
+        <div class="row foot"><button class="btn chip hint" id="bHint">Hint</button><button class="btn chip ghost" id="bDiscard">Discard this trial</button></div>
       </div>
     </div>
     <div class="card">
@@ -385,7 +383,7 @@ $('#bFill').onclick = () => { const b = ctx().buret, c = cur(); if (c.initial !=
   else { const left = Math.max(0, 25.6 - b.r), add = 25.6 - left; b.conc = (b.conc * left + M * add) / 25.6; }
   b.filled = true; b.fills++; b.r = +rnd(0.15, 1.6).toFixed(3); b.bubble = Math.random() < (b.fills === 1 ? 0.8 : 0.4) ? rnd(0.15, 0.32) : 0; b.rinsed = b.rinsed || false;
   if (flag) { log(flag); if (!isPractice()) (S.graded.flags = S.graded.flags || []).push(flag); }
-  say('Buret filled with KMnO₄ (through a funnel; funnel removed). The level is just below 0.00 mL.' + (b.bubble ? ' There is an air bubble in the tip.' : ''), '', (!b.rinsed ? 'You skipped rinsing, so leftover DI water diluted the KMnO₄ a little. That will make your molarity come out low. ' : '') + (b.bubble ? 'Open the stopcock fully into a waste beaker for a second to flush the bubble out (Hold: open stopcock with no flask under it).' : 'Read and record the initial volume before each trial.'));
+  say('Buret filled with KMnO₄ (through a funnel; funnel removed). The level is just below 0.00 mL.' + (b.bubble ? ' There is an air bubble in the tip.' : ''), '', (!b.rinsed ? 'You skipped rinsing, so leftover DI water diluted the KMnO₄ a little. That will make your molarity come out low. ' : '') + (b.bubble ? 'Open the stopcock fully into a waste beaker for a second to flush the bubble out (press and hold “Hold: flush tip” with no flask under the buret).' : 'Read and record the initial volume before each trial.'));
   log('filled buret'); act(); };
 $('#bRead').onclick = () => openReader();
 
@@ -405,7 +403,7 @@ function startStream(e){ if (e) e.preventDefault(); const c = cur(), b = ctx().b
   if (midTrialAway()) return;
   streaming = true; $('#bStream').textContent = 'Release to close'; }
 function midTrialAway(){ const c = cur(); if (c.initial != null && c.final == null && c.loc !== 'buret') { say('Your flask is on the hot plate. Titrant would go into the waste beaker and your readings would no longer match what went into the flask. Move the flask back under the buret first.', 'warn'); return true; } return false; }
-function stopStream(){ if (!streaming) return; streaming = false; $('#bStream').textContent = 'Hold: open stopcock'; act(); }
+function stopStream(){ if (!streaming) return; streaming = false; $('#bStream').textContent = 'Hold to open'; act(); }
 const bs = $('#bStream');
 bs.addEventListener('pointerdown', startStream); ['pointerup','pointerleave','pointercancel'].forEach(ev => bs.addEventListener(ev, stopStream));
 bs.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startStream(e); });
@@ -531,7 +529,7 @@ function nextStep(){ const c = cur(), b = ctx().buret, w = c.w, f = c.flask, k =
   if (c.final != null) return ['bNext'];
   if (!w.transferred) {
     if (!w.paper) return ['bPaper']; if (w.tare === 0 && !w.solid) return ['bTare'];
-    if (w.rec == null) { if (w.solid < lo * 0.75) return ['bScoop']; if (w.solid < lo) return ['bTap']; if (w.solid > hi) return ['bLess']; return ['bRecMass']; }
+    if (w.rec == null) { const r = balanceReading(); if (r < lo * 0.75) return ['bScoop']; if (r < lo) return ['bTap']; if (r > hi) return ['bLess']; return ['bRecMass']; }
     return ['bTransfer']; }
   if (!w.rinsed && !w.paperGone) return ['bRinsePaper']; if (f.water < 24) return ['bWater']; if (f.acid < 5) return ['bAcid'];
   if (c.loc !== 'buret' && c.initial == null) {
@@ -569,7 +567,7 @@ function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret
   const cock = b.filled && c.final == null && (!mid || under);
   show('#gCock', cock); show('#bStream', cock); show('#bDrop', cock && under); show('#bHalf', cock && under);
   show('#bWatch', under && c.initial != null && c.final == null && ff <= 0); show('#bBackPlate', under && c.final == null);
-  $('#bStream').textContent = streaming ? 'Release to close' : (under ? 'Hold: open stopcock' : 'Hold: flush tip into waste');
+  $('#bStream').textContent = streaming ? 'Release to close' : (under ? 'Hold to open' : 'Hold: flush tip');
   $('#noteBur').textContent = b.filled && mid && !under ? 'Your flask is on the hot plate. Move it back under the buret to keep titrating.' : '';
   show('#bNext', c.final != null);
   $('#bDiscard').classList.toggle('hide', !(w.solid > 0));
@@ -860,7 +858,50 @@ function printNotebook(){ const w = window.open('', '_blank'); if (!w) { alert('
   const tbl = (pn) => { const L = S.parts[pn].trials; return `<h2>${pn === 1 ? 'Table 1. Standardization of the Permanganate Solution' : 'Table 2. Analysis of an Oxalate Unknown'}</h2><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Trial</th><th>Mass (g)</th><th>Initial (mL)</th><th>Final (mL)</th><th>Status</th></tr>` + L.map(t => `<tr><td>${t.n}</td><td>${t.massTxt}</td><td>${t.initial ?? ''}</td><td>${t.final ?? ''}</td><td>${t.status}${t.reason ? ': ' + t.reason : ''}${(t.corrections || []).length ? '; corrected ' + t.corrections.map(c => c.field + ' ' + c.old + '→' + c.new).join(', ') : ''}</td></tr>`).join('') + '</table>'; };
   w.document.write(`<!DOCTYPE html><title>Exp 5i notebook</title><body style="font-family:system-ui;margin:30px"><h1>Exp 5i Virtual Lab Practical</h1><p>Name: ${S.name || ''} &nbsp; Code: ${S.code || ''} &nbsp; Printed ${new Date().toLocaleString()}</p>${tbl(1)}${tbl(2)}<p style="margin-top:30px">Date: __________ Signature: ______________________</p></body>`); w.document.close(); w.focus(); w.print(); }
 
+// Line icons for the lab buttons and tabs (24 x 24 grid). Used as CSS masks, so each icon takes the button's text color.
+const ICONS = (() => {
+  const S = 'fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const spat = '<path d="M3 21 L12 12"/><path d="M12 12 q1-6 8-8 q-1 7-8 8 z"/>';
+  const raw = {
+    tabBalance: '<rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 17.5h6"/><path d="M5 11h14"/><path d="M12 11v3"/><path d="M6 4h12v7H6z" stroke-dasharray="2 2"/>',
+    tabFlask: '<path d="M9 3h6"/><path d="M10 3v6l-5.5 9.5Q3.5 21 6 21h12q2.5 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    tabBuret: '<path d="M10 2h4v13h-4z"/><path d="M10 6h2M10 9h2M10 12h2"/><path d="M7 16h10"/><path d="M12 16v3"/><path d="M12 21.5v.01"/>',
+    bPaper: '<path d="M4 20h16"/><path d="M5 15l7-4 7 4-7 3z"/>',
+    bTare: '<rect x="3" y="6" width="18" height="12" rx="2"/><ellipse cx="12" cy="12" rx="2.6" ry="3.4"/>',
+    bScoop: spat,
+    bTap: spat + '<path d="M6 8v.01M4 5v.01M8 4v.01"/>',
+    bLess: spat + '<path d="M2 6h6"/>',
+    bRecMass: '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+    bTransfer: '<path d="M9 9l-5 9q-1 3 2 3h12q3 0 2-3l-5-9"/><path d="M12 2v8"/><path d="M9 7l3 3 3-3"/>',
+    bRinsePaper: '<path d="M6 21V11q0-2 2-2h6q2 0 2 2v10z"/><path d="M11 9V6l7-3"/><path d="M20 6v.01M21 9v.01"/>',
+    bWater: '<path d="M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12z"/>',
+    bAcid: '<path d="M8 21V10l2-3V3h4v4l2 3v11z"/><path d="M8 14h8"/><path d="M11 17h2"/>',
+    bPlate: '<rect x="3" y="15" width="18" height="6" rx="2"/><path d="M7 11q-2-2 0-4t0-4M12 11q-2-2 0-4t0-4M17 11q-2-2 0-4t0-4"/>',
+    bMove: '<path d="M4 12h15"/><path d="M14 6l6 6-6 6"/>',
+    bRinseBuret: '<path d="M20 12a8 8 0 0 1-14 5"/><path d="M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/>',
+    bFill: '<path d="M3 4h18l-7 8v5l-4 3v-8z"/>',
+    bRead: '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/><path d="M8 8h4M8 11h3"/>',
+    bStream: '<path d="M9 2h6v7H9z"/><path d="M7 11h10"/><path d="M12 11v3"/><path d="M12 16v2M12 20v2"/>',
+    bDrop: '<path d="M12 4C10 8 8 10 8 13a4 4 0 0 0 8 0c0-3-2-5-4-9z"/>',
+    bHalf: '<path d="M12 7c-1.5 3-3 4.5-3 7a3 3 0 0 0 6 0c0-2.5-1.5-4-3-7z"/><path d="M10.5 15h3" stroke-width="3"/>',
+    bWatch: '<circle cx="12" cy="13" r="8"/><path d="M12 13V9"/><path d="M10 2h4"/><path d="M12 2v3"/>',
+    bBackPlate: '<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2-1-4 0-6z"/>',
+    bNext: '<path d="M5 12l5 5L20 7"/>',
+    bHint: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c1 1 1.5 2 1.5 3h5c0-1 .5-2 1.5-3A6 6 0 0 0 12 3z"/>',
+    bDiscard: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  };
+  const out = {};
+  for (const k in raw) out[k] = 'url("data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' + S + '>' + raw[k] + '</svg>') + '")';
+  return out;
+})();
+function applyIcons(){
+  for (const id in ICONS) { if (id.startsWith('tab')) continue; const el = document.getElementById(id); if (el) { el.classList.add('ic'); el.style.setProperty('--ic', ICONS[id]); } }
+  const tabMap = {balance:'tabBalance', flask:'tabFlask', buret:'tabBuret'};
+  document.querySelectorAll('.tab').forEach(t => { const k = tabMap[t.dataset.stn]; if (k) { t.classList.add('ic'); t.style.setProperty('--ic', ICONS[k]); } });
+}
+
 // ------------------------------------------------------------------ start
+applyIcons();
 refreshModes(); if (S.mode) setMode(S.mode); requestAnimationFrame(loop);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopStream(); save(); } });
 })();
