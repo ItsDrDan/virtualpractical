@@ -30,7 +30,7 @@ details.how ul{margin:4px 0 6px;padding-left:20px}
 .mode[disabled]{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
-input[type=text],input[type=number],input:not([type]),select{min-height:44px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=email],input:not([type]),select{min-height:44px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
 input.num{width:9.5em}
 .btn{min-height:46px;border:0;border-radius:14px;padding:10px 16px;font-weight:700;cursor:pointer;background:#eef2ff;color:#1e3a8a;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .btn.primary{background:linear-gradient(180deg,#4f8df7,#2f6fe0);color:#fff;box-shadow:0 4px 0 #1f4fb0}
@@ -141,6 +141,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   <div class="row" style="margin-top:6px">
     <label class="f">Your name<input id="name" autocomplete="name" placeholder="First Last"></label>
     <label class="f">Your code<input id="code" placeholder="5I-XXXXX-XX" autocapitalize="characters" spellcheck="false"></label>
+    <label class="f">Your college email<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@my.scccd.edu" spellcheck="false"></label>
     <button class="btn primary" id="saveId">Save</button>
     <span id="idMsg" class="small muted" role="status"></span>
   </div>
@@ -291,18 +292,20 @@ const P_true = () => isPractice() ? practiceTruth().pct : (truth()||{}).pct;
 const trialList = () => isPractice() ? S.practice.trials.filter(t => t.kind === S.practice.kind) : S.parts[partNo()].trials;
 
 // ------------------------------------------------------------------ identity
-$('#name').value = S.name || ''; $('#code').value = S.code || '';
+$('#name').value = S.name || ''; $('#code').value = S.code || ''; $('#email').value = S.email || '';
+const emailOK = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 $('#saveId').onclick = () => {
-  const nm = $('#name').value.trim(), cd = $('#code').value.trim();
+  const nm = $('#name').value.trim(), cd = $('#code').value.trim(), em = $('#email').value.trim();
   if (!nm) { $('#idMsg').textContent = 'Type your name first.'; return; }
+  if (em && !emailOK(em)) { $('#idMsg').textContent = 'That email does not look right (like you@my.scccd.edu).'; return; }
   if (cd && !E.readCode(cd)) { $('#idMsg').textContent = 'That code does not look right. Check it with Dr. Dan (letters and numbers like 5I-AB3CD-7K).'; return; }
   const norm = cd ? (E.normCode(cd) || cd.toUpperCase()) : '';
   if (S.code && norm && S.code !== norm && (S.parts[1].trials.length || S.parts[2].trials.length)) {
     if (!confirm('You already have trials saved with a different code. Changing the code starts Parts I and II over. Continue?')) return;
     const keepP = S.practice, keepSafety = S.safety; S = fresh(); S.practice = keepP; S.safety = keepSafety;
   }
-  S.name = nm; S.code = norm; $('#code').value = norm; log('id saved'); save();
-  $('#idMsg').textContent = norm ? 'Saved. Your KMnO₄ batch and unknown vial are ready.' : 'Saved. Add your code before Part I.';
+  S.name = nm; S.code = norm; if (em) S.email = em; $('#code').value = norm; log('id saved'); save();
+  $('#idMsg').textContent = !norm ? 'Saved. Add your code before Part I.' : !emailOK(S.email) ? 'Saved. Add your email before Part I.' : 'Saved. Your KMnO₄ batch and unknown vial are ready.';
   refreshModes();
 };
 
@@ -311,9 +314,9 @@ function refreshModes(){
   const t = truth() && !truth().practice;
   $$('.mode').forEach(b => {
     const m = b.dataset.mode; let dis = false;
-    if ((m === 'p1' || m === 'p2') && (!t || !S.safety.passed || !S.name)) dis = true;
+    if ((m === 'p1' || m === 'p2') && (!t || !S.safety.passed || !S.name || !emailOK(S.email))) dis = true;
     b.disabled = dis; b.setAttribute('aria-pressed', S.mode === m);
-    if (m === 'p1' || m === 'p2') b.title = dis ? (!S.name || !t ? 'Save your name and code first.' : 'Pass the Safety Check first.') : '';
+    if (m === 'p1' || m === 'p2') b.title = dis ? (!S.name || !t ? 'Save your name and code first.' : !emailOK(S.email) ? 'Add your college email at the top and press Save. Dr. Dan gets a time stamp when you start Part I.' : 'Pass the Safety Check first.') : '';
   });
 }
 $$('.mode').forEach(b => b.onclick = () => { if (b.disabled) { $('#idMsg').textContent = b.title; return; }
@@ -323,7 +326,7 @@ $$('.mode').forEach(b => b.onclick = () => { if (b.disabled) { $('#idMsg').textC
     saveTrial('discarded', 'left mid-titration to switch parts'); }
   if ((b.dataset.mode === 'p1' || b.dataset.mode === 'p2') && !S.gradedStartAt) {
     const L = limitMin(); if (L && !confirm('Your time limit is ' + L + ' minutes for Parts I and II, including Results. The clock starts now and keeps running even if you close the page. Start?')) return;
-    S.gradedStartAt = Date.now(); log('graded clock started' + (L ? ' (limit ' + L + ' min)' : '')); save(); }
+    S.gradedStartAt = Date.now(); S.startPing = {at: S.gradedStartAt, sent: null, tries: 0}; log('graded clock started' + (L ? ' (limit ' + L + ' min)' : '')); save(); sendStartPing(); }
   setMode(b.dataset.mode); });
 function setMode(m){
   stopStream();
@@ -661,15 +664,25 @@ function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret
   $('#supply').textContent = kind() === 'unk' ? (isPractice() ? 'Practice unknown.' : 'Unknown left in your vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g (enough for about 7 trials).') : 'Pure anhydrous Na₂C₂O₄ (primary standard).';
 }
 function act(){ save(); updateButtons(); renderNotebook(); draw(); gauges(); }
+// The start of Part I is sent to Dr. Dan's sheet right away (the sheet keeps its own time), so a restarted clock shows up.
+let pingBusy = false;
+async function sendStartPing(){ const sp = S.startPing; if (!sp || sp.sent || pingBusy || !REPORT_URL) return; pingBusy = true; sp.tries = (sp.tries || 0) + 1;
+  const L = limitMin(), payload = {kind:'vlab-report', lab:'Exp 5i Virtual Practical', name:S.name, email:S.email, help:0,
+    summary:'START: Part I clock started · code ' + S.code + (L ? ' · limit ' + L + ' min' : '') + ' · device time ' + new Date(sp.at).toLocaleString(),
+    data:{event:'part1-start', code:S.code, startedAt:sp.at, limitMin:L, try:sp.tries}};
+  try { const r = await fetch(REPORT_URL, {method:'POST', body:JSON.stringify(payload)}); let ok = r.ok; try { ok = !!(await r.json()).ok; } catch (e) {}
+    if (ok) { sp.sent = Date.now(); log('start time sent to Dr. Dan'); save(); } } catch (e) { /* offline: try again in a minute */ }
+  pingBusy = false; }
 const benchClosed = () => !isPractice() && S.timeUp && !S.gradedEndAt;
 
 // ------------------------------------------------------------------ simulation loop
-let last = performance.now(), acc = 0, tmrAcc = 0, lastLabel = '', tempWarned = '';
+let last = performance.now(), acc = 0, tmrAcc = 0, pingAcc = 0, lastLabel = '', tempWarned = '';
 function loop(now){ let dt = Math.min(0.25, (now - last) / 1000); last = now; tick(dt); requestAnimationFrame(loop); }
 window.__vpAdvance = (sec) => { for (let t = 0; t < sec; t += 0.1) tick(0.1); }; // test hook: advance real seconds
 function tick(dt){
   if (!document.hidden) { S.seconds += dt; if (isPractice()) S.practiceSeconds += dt; }
   if (S.mode === 'results' && (tmrAcc += dt) > 0.5) { tmrAcc = 0; updateTimer(); }
+  if (S.startPing && !S.startPing.sent && (pingAcc += dt) > 60) { pingAcc = 0; sendStartPing(); }
   if (['practice','p1','p2'].includes(S.mode) && cur()) {
     let simDt = dt * SPEED; if (ff > 0) { const step = Math.min(ff, dt * 6 * SPEED); ff -= step; simDt = step; if (ff <= 0) { $('#bWatch').disabled = false; ff = 0; watchDone(); } }
     const c = cur(), f = c.flask;
@@ -969,7 +982,7 @@ function buildRecord(){ const strip = p => ({trials:p.trials, results:p.results,
   return {v:1, app:'exp5i-virtual', name:S.name, code:S.code, started:S.started, packed:Date.now(), minutes:Math.round(S.seconds / 60), practiceMinutes:Math.round(S.practiceSeconds / 60),
     practiceTrials:S.practice.trials.length, safety:S.safety, cleanup:S.cleanup, hints:S.hints, moreUnknown:S.moreUnknown, unknownLeft:+S.unknownLeft.toFixed(3),
     buretFlags:(S.graded.flags || []), part1:strip(S.parts[1]), part2:strip(S.parts[2]), post:S.post, log:S.log.slice(-250), ua:navigator.userAgent.slice(0, 80),
-    limitMin:limitMin(), gradedStartAt:S.gradedStartAt || null, gradedEndAt:S.gradedEndAt || null, gradedMinutes:S.gradedStartAt ? Math.round(gradedElapsed() / 60) : null, timeUp:!!S.timeUp, sentAt:S.sent || null}; }
+    limitMin:limitMin(), gradedStartAt:S.gradedStartAt || null, gradedEndAt:S.gradedEndAt || null, gradedMinutes:S.gradedStartAt ? Math.round(gradedElapsed() / 60) : null, timeUp:!!S.timeUp, sentAt:S.sent || null, startPing:S.startPing || null}; }
 function renderRecord(){ const box = $('#recCard'); if (resPractice) { box.innerHTML = ''; return; }
   const ready = S.parts[1].locked && S.parts[2].locked; const rec = E.packRecord(buildRecord());
   box.innerHTML = `<h3 style="margin-top:0">📨 Lab Record</h3><p>${ready ? 'Copy this whole record and paste it into the Canvas assignment (or download it and upload the file).' : '<b>Not finished yet.</b> You can still send a partial record if Dr. Dan asks for one.'}</p>
@@ -981,8 +994,8 @@ function renderRecord(){ const box = $('#recCard'); if (resPractice) { box.inner
   $('#cpy').onclick = async () => { try { await navigator.clipboard.writeText(rec); $('#cpMsg').textContent = 'Copied.'; } catch (e) { $('#rec').select(); document.execCommand('copy'); $('#cpMsg').textContent = 'Copied (or press Ctrl/Cmd+C).'; } };
   $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rec + '\n'], {type:'text/plain'})); a.download = 'Exp5i-lab-record-' + (S.name || 'student').replace(/\W+/g, '-') + '.txt'; a.click(); };
   $('#prt').onclick = printNotebook;
-  $('#em').oninput = e => { S.email = e.target.value.trim(); save(); }; $('#snd').onclick = () => sendRecord(rec, ready);
-  $('#wipe').onclick = () => { if (confirm('Erase all your work on this device?') && confirm('Really erase? This cannot be undone.')) { const n = S.name, c = S.code; S = fresh(); S.name = n; S.code = c; S.log.push([0, 'erased and restarted']); save(); location.reload(); } }; }
+  $('#em').oninput = e => { S.email = e.target.value.trim(); $('#email').value = S.email; save(); }; $('#snd').onclick = () => sendRecord(rec, ready);
+  $('#wipe').onclick = () => { if (confirm('Erase all your work on this device?') && confirm('Really erase? This cannot be undone.')) { const n = S.name, c = S.code, em = S.email; S = fresh(); S.name = n; S.code = c; S.email = em || ''; S.log.push([0, 'erased and restarted']); save(); location.reload(); } }; }
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function sendRecord(rec, ready){ const msg = $('#sndMsg'), em = (S.email || '').trim();
   if (!S.name) { msg.textContent = 'Save your name at the top first.'; return; }
@@ -1047,7 +1060,7 @@ function applyIcons(){
 
 // ------------------------------------------------------------------ start
 applyIcons();
-refreshModes(); if (S.mode) setMode(S.mode); requestAnimationFrame(loop);
+refreshModes(); if (S.mode) setMode(S.mode); requestAnimationFrame(loop); setTimeout(sendStartPing, 1500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopStream(); save(); } });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
