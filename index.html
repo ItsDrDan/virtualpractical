@@ -75,6 +75,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .opt.right{background:#dcfce7}.opt.wrong{background:#fee2e2}
 .muted{color:var(--muted)} .small{font-size:14px}
 .hide{display:none!important}
+.xtra summary{cursor:pointer;font-weight:600;font-size:14px;color:#64748b;min-height:40px;display:flex;align-items:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .recbox{width:100%;min-height:120px;font:13px/1.35 ui-monospace,Menlo,monospace;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px;word-break:break-all}
 .pill{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:#ede9fe;color:#4c1d95}
@@ -239,10 +240,14 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   </section>
 </main>
 
+<details class="card no-print xtra" id="xtraBox"><summary>Instructor: add time</summary>
+  <p class="small muted">For Dr. Dan only. Type the extra-time code he gives you. Each code works once, for this student only.</p>
+  <div class="row"><label class="f">Extra-time code<input id="xtraIn" placeholder="DD30-1XXXX" autocapitalize="characters" spellcheck="false" autocomplete="off"></label><button class="btn" id="xtraGo">Add time</button></div><p class="small" id="xtraMsg" role="status"></p></details>
+
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 </div>
 
-<script src="engine.js?v=20261127c"></script>
+<script src="engine.js?v=20261127d"></script>
 <script>
 (function(){
 'use strict';
@@ -266,7 +271,8 @@ if (!S.v) S = fresh();
 let saveT = 0; function save(){ try { localStorage.setItem(KEY, E.packStore(S)); } catch(e){} }
 function log(msg){ S.log.push([Math.round(S.seconds), msg]); if (S.log.length > 400) S.log.shift(); }
 const truth = () => E.readCode(S.code);
-const limitMin = () => { const t = truth(); return t && !t.practice ? (t.mins || 0) : 0; };
+const baseLimit = () => { const t = truth(); return t && !t.practice ? (t.mins || 0) : 0; };
+const limitMin = () => { const b = baseLimit(); return b ? b + (S.extraMin || 0) : 0; };
 function gradedElapsed(){ if (!S.gradedStartAt) return 0; return ((S.gradedEndAt || Date.now()) - S.gradedStartAt) / 1000; }
 function timeLeft(){ const L = limitMin(); return L ? L * 60 - gradedElapsed() : Infinity; }
 const hms = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
@@ -646,7 +652,7 @@ function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret
   show('#bNext', c.final != null);
   $('#bDiscard').classList.toggle('hide', !(w.solid > 0));
   $('#trialLbl').textContent = 'Trial ' + c.n;
-  if (benchClosed()) $$('.stn .btn').forEach(x => x.disabled = true);
+  { const bc = benchClosed(); $$('.stn .btn, #dial').forEach(x => { if (bc) { x.disabled = true; x.dataset.tl = '1'; } else if (x.dataset.tl) { x.disabled = false; x.removeAttribute('data-tl'); } }); }
   // next-step highlight
   const ns0 = nextStep(), nid = ns0[0], txt = ns0[1];
   $$('.btn.next').forEach(x => x.classList.remove('next'));
@@ -673,6 +679,16 @@ async function sendStartPing(){ const sp = S.startPing; if (!sp || sp.sent || pi
   try { const r = await fetch(REPORT_URL, {method:'POST', body:JSON.stringify(payload)}); let ok = r.ok; try { ok = !!(await r.json()).ok; } catch (e) {}
     if (ok) { sp.sent = Date.now(); log('start time sent to Dr. Dan'); save(); } } catch (e) { /* offline: try again in a minute */ }
   pingBusy = false; }
+// Extra time from Dr. Dan: a code tied to this student's code, used once; the sheet gets an EXTRA TIME row.
+$('#xtraGo').onclick = () => { const msg = $('#xtraMsg'), raw = $('#xtraIn').value.trim();
+  if (!baseLimit()) { msg.textContent = 'Save a code with a time limit first.'; return; }
+  const x = E.readExtraCode(S.code, raw); if (!x) { msg.textContent = 'That code does not work for this student. Check it with Dr. Dan.'; log('extra-time code rejected'); save(); return; }
+  S.extraUsed = S.extraUsed || []; if (S.extraUsed.includes(x.code)) { msg.textContent = 'That code was already used on this device.'; return; }
+  S.extraUsed.push(x.code); S.extraMin = (S.extraMin || 0) + x.mins; if (S.timeUp && !S.gradedEndAt && timeLeft() > 0) S.timeUp = false;
+  log('extra time +' + x.mins + ' min (' + x.code + ')'); save(); $('#xtraIn').value = '';
+  msg.textContent = '+' + x.mins + ' minutes added. Your limit is now ' + limitMin() + ' minutes.'; updateTimer(); if (typeof updateButtons === 'function' && cur()) updateButtons();
+  if (REPORT_URL) fetch(REPORT_URL, {method:'POST', body:JSON.stringify({kind:'vlab-report', lab:'Exp 5i Virtual Practical', name:S.name, email:S.email || 'none@none.none', help:0,
+    summary:'EXTRA TIME: +' + x.mins + ' min with ' + x.code + ' · code ' + S.code + ' · limit now ' + limitMin() + ' min', data:{event:'extra-time', code:S.code, extra:x.code, mins:x.mins, total:limitMin()}})}).catch(() => {}); };
 const benchClosed = () => !isPractice() && S.timeUp && !S.gradedEndAt;
 
 // ------------------------------------------------------------------ simulation loop
@@ -982,7 +998,7 @@ function buildRecord(){ const strip = p => ({trials:p.trials, results:p.results,
   return {v:1, app:'exp5i-virtual', name:S.name, code:S.code, started:S.started, packed:Date.now(), minutes:Math.round(S.seconds / 60), practiceMinutes:Math.round(S.practiceSeconds / 60),
     practiceTrials:S.practice.trials.length, safety:S.safety, cleanup:S.cleanup, hints:S.hints, moreUnknown:S.moreUnknown, unknownLeft:+S.unknownLeft.toFixed(3),
     buretFlags:(S.graded.flags || []), part1:strip(S.parts[1]), part2:strip(S.parts[2]), post:S.post, log:S.log.slice(-250), ua:navigator.userAgent.slice(0, 80),
-    limitMin:limitMin(), gradedStartAt:S.gradedStartAt || null, gradedEndAt:S.gradedEndAt || null, gradedMinutes:S.gradedStartAt ? Math.round(gradedElapsed() / 60) : null, timeUp:!!S.timeUp, sentAt:S.sent || null, startPing:S.startPing || null}; }
+    limitMin:limitMin(), gradedStartAt:S.gradedStartAt || null, gradedEndAt:S.gradedEndAt || null, gradedMinutes:S.gradedStartAt ? Math.round(gradedElapsed() / 60) : null, timeUp:!!S.timeUp, extraMin:S.extraMin || 0, extraUsed:S.extraUsed || [], sentAt:S.sent || null, startPing:S.startPing || null}; }
 function renderRecord(){ const box = $('#recCard'); if (resPractice) { box.innerHTML = ''; return; }
   const ready = S.parts[1].locked && S.parts[2].locked; const rec = E.packRecord(buildRecord());
   box.innerHTML = `<h3 style="margin-top:0">📨 Lab Record</h3><p>${ready ? 'Copy this whole record and paste it into the Canvas assignment (or download it and upload the file).' : '<b>Not finished yet.</b> You can still send a partial record if Dr. Dan asks for one.'}</p>

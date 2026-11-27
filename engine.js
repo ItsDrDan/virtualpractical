@@ -192,7 +192,17 @@
   }
   function grade(rec, truth) { const p1 = gradePart(1, rec, truth), p2 = gradePart(2, rec, truth); const raw = p1.score + p2.score; return { p1, p2, raw: +raw.toFixed(2), scaled60: +(raw / 90 * 60).toFixed(1) }; }
 
-  const api = { MM, DROP, HALF, STREAM, plateSet, rng, fnv, makeCode, readCode, normCode, newFlask, step, addTitrant, look, idealVolume, volL,
+  // Extra-time codes: DD<minutes>-<n><4 check chars>, e.g. DD30-1K7QM. Tied to one student code; n (1-9) lets Dr. Dan give
+  // more than one. Each works once on the student's device. Made on the instructor page.
+  const xchk = (code, mins, n) => enc(fnv('5i-extra|' + normCode(code) + '|' + mins + '|' + n) % 1048576, 4);
+  function makeExtraCode(code, mins, n) { mins = Math.round(+mins); n = Math.round(+n || 1);
+    if (!readCode(code) || readCode(code).practice) throw new Error('Not a student code');
+    if (!(mins >= 5 && mins <= 120)) throw new Error('Extra time must be 5-120 minutes'); if (!(n >= 1 && n <= 9)) throw new Error('Number must be 1-9');
+    return 'DD' + mins + '-' + n + xchk(code, mins, n); }
+  function readExtraCode(code, text) { const m = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '').match(/^DD(\d{1,3})([1-9])([0-9A-Z]{4})$/);
+    if (!m || !readCode(code)) return null; const mins = +m[1], n = +m[2], ck = m[3].replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (!(mins >= 5 && mins <= 120) || ck !== xchk(code, mins, n)) return null; return { mins, n, code: 'DD' + mins + '-' + n + ck }; }
+  const api = { makeExtraCode, readExtraCode, MM, DROP, HALF, STREAM, plateSet, rng, fnv, makeCode, readCode, normCode, newFlask, step, addTitrant, look, idealVolume, volL,
     GCRIT, mean, sd, grubbs, round1sf, reportPair, molarityFor, percentFor, packRecord, unpackRecord, packStore, unpackStore, gradePart, grade, BANDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Exp5i = api;
 })(typeof window !== 'undefined' ? window : globalThis);
