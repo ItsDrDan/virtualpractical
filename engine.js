@@ -54,7 +54,7 @@
   function volL(f) { return Math.max(0.005, (f.water + f.acid + f.added) / 1000); }
   function step(f, dt, plateOn) {
     // temperature
-    if (f.onPlate && plateOn) f.T += (112 - f.T) * 0.022 * dt; else f.T -= (f.T - 22) * 0.0021 * dt;
+    if (f.onPlate && plateOn) f.T = Math.min(99.5, f.T + (112 - f.T) * 0.022 * dt); // water boils at about 100 °C else f.T -= (f.T - 22) * 0.0021 * dt;
     if (f.T > f.maxT) f.maxT = f.T;
     if (f.titrStarted && f.E > 0 && f.T < f.minTitrT) f.minTitrT = f.T;
     const A = Math.exp((f.T - 60) / 11), acid = f.acid >= 4;

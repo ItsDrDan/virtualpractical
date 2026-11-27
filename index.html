@@ -37,7 +37,7 @@ input.num{width:9.5em}
 .btn.hint{background:#fef3c7;color:#78350f} .btn.lav{background:#ede9fe;color:#4c1d95} .btn.red{background:#fee2e2;color:#7f1d1d} .btn.green{background:#dcfce7;color:#14532d}
 .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .btn:focus-visible,.mode:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .lab .bench{order:1} .lab .panel{order:2}
 @media (max-width:860px){.lab{grid-template-columns:1fr}.lab .panel{order:1}.lab .bench{order:2}.hero .logo{width:64px;height:64px}}
 @media (max-width:860px){.stn .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.stn .row .btn{width:100%;padding:8px 8px;font-size:15px;min-height:46px}.stn .row label.f{grid-column:1/-1}.stn .row label.f input{width:100%}.g{padding:4px 6px}.g b{font-size:16px}.tab{font-size:15px;padding:4px}.panel.card{padding:12px}.obs{margin:8px 0;font-size:15px}}
@@ -137,7 +137,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
       <ol class="steps" id="steps" aria-label="Steps for this trial"></ol>
     </div>
     <div class="lab">
-      <div class="bench card" style="padding:10px"><svg id="scene" viewBox="0 0 640 440" role="img" aria-label="Lab bench with balance, hot plate, flask and buret"></svg>
+      <div class="bench card" style="padding:10px"><svg id="scene" viewBox="0 0 640 370" role="img" aria-label="Lab bench with balance, hot plate, flask and buret"></svg>
         <p class="small muted" style="margin:6px 4px 0">Time on the bench runs 2× real time. <span id="clock"></span></p></div>
       <div class="panel card">
         <div class="tabs" role="tablist">
@@ -277,7 +277,7 @@ function setMode(m){
 
 // ------------------------------------------------------------------ lab
 let station = 'balance';
-function setStation(s){ station = s; $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.stn === s)); $$('.stn').forEach(d => d.classList.toggle('on', d.id === 'stn-' + s)); updateButtons(); }
+function setStation(s){ station = s; $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.stn === s)); $$('.stn').forEach(d => d.classList.toggle('on', d.id === 'stn-' + s)); updateButtons(); draw(); }
 $$('.tab').forEach(t => t.onclick = () => setStation(t.dataset.stn));
 
 function setupLab(){
@@ -389,7 +389,7 @@ bs.addEventListener('pointerdown', startStream); ['pointerup','pointerleave','po
 bs.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startStream(e); });
 bs.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopStream(); });
 bs.addEventListener('contextmenu', e => e.preventDefault());
-function dropBtn(mL){ const c = cur(); if (!ctx().buret.filled) { say('Fill the buret first.', 'warn'); return; } if (c.flask && c.loc === 'buret' && c.initial == null) { say('Read and record your initial buret reading before you add any KMnO₄.', 'warn'); return; } if (c.final != null) return; if (midTrialAway()) return; deliver(mL, false); if (mL < 0.05 && c.flask && c.loc === 'buret') say('Half drop hung on the tip; you touched it to the flask wall and rinsed it down with DI water.', ''); act(); }
+function dropBtn(mL){ const c = cur(); if (!ctx().buret.filled) { say('Fill the buret first.', 'warn'); return; } if (c.flask && c.loc === 'buret' && c.initial == null) { say('Read and record your initial buret reading before you add any KMnO₄.', 'warn'); return; } if (c.final != null) return; if (midTrialAway()) return; deliver(mL, false); lastDropAt = performance.now(); if (mL < 0.05 && c.flask && c.loc === 'buret') say('Half drop hung on the tip; you touched it to the flask wall and rinsed it down with DI water.', ''); act(); }
 $('#bDrop').onclick = () => dropBtn(E.DROP);
 $('#bHalf').onclick = () => dropBtn(E.HALF);
 let ff = 0; $('#bWatch').onclick = () => { ff = 30; $('#bWatch').disabled = true; };
@@ -521,7 +521,7 @@ function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret
   let nowSet = false; $('#steps').innerHTML = st.map(([t, d]) => { let cls = d ? 'done' : ''; if (!d && !nowSet) { cls = 'now'; nowSet = true; } return `<li class="${cls}">${d ? '✓ ' : ''}${t}</li>`; }).join('');
   $('#supply').textContent = kind() === 'unk' ? (isPractice() ? 'Practice unknown.' : 'Unknown left in your vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g (enough for about 7 trials).') : 'Pure anhydrous Na₂C₂O₄ (primary standard).';
 }
-function act(){ save(); updateButtons(); renderNotebook(); draw(); }
+function act(){ save(); updateButtons(); renderNotebook(); draw(); gauges(); }
 
 // ------------------------------------------------------------------ simulation loop
 let last = performance.now(), acc = 0, lastLabel = '', tempWarned = '';
@@ -564,45 +564,102 @@ function flaskColor(f){ if (!f) return null; const lk = E.look(f); let col = '#f
   col = mix('#e0f2fe', '#f472b6', Math.min(1, lk.pink)); if (lk.purple > 0) col = mix('#f472b6', '#6b21a8', lk.purple);
   if (lk.brown > 0) col = mix(col.startsWith('#') ? col : '#e0f2fe', '#92400e', Math.min(0.9, lk.brown));
   return col; }
+let lastDropAt = 0;
+const DEFS = `<defs>
+ <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient>
+ <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4652"/><stop offset=".12" stop-color="#2f3540"/><stop offset="1" stop-color="#1f242c"/></linearGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".25"/><stop offset=".7" stop-color="#e2e8f0" stop-opacity=".12"/><stop offset="1" stop-color="#94a3b8" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset=".45" stop-color="#cbd5e1"/><stop offset="1" stop-color="#475569"/></linearGradient>
+ <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b0764"/><stop offset=".4" stop-color="#7e22ce"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>
+ <linearGradient id="gPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+ <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fb923c" stop-opacity=".75"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gSpot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a78bfa" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+</defs>`;
+const BENCH = 336;
+function flaskSVG(fx, fy, f, c){ // 250-mL Erlenmeyer, base at fy
+  const P = `M${fx-11} ${fy-100} v26 L${fx-40} ${fy-12} q-4 12 8 12 h64 q12 0 8 -12 L${fx+11} ${fy-74} v-26 z`;
+  let s = `<clipPath id="fclip"><path d="${P}"/></clipPath>`;
+  s += `<ellipse cx="${fx}" cy="${fy+1}" rx="46" ry="4" fill="#000" opacity=".18"/>`;
+  const vol = f.water + f.acid + f.added;
+  if (vol > 0.5) { const lvl = fy - 2 - Math.min(70, 6 + vol * 0.82), col = flaskColor(f), lk = E.look(f);
+    s += `<g clip-path="url(#fclip)"><rect x="${fx-50}" y="${lvl}" width="100" height="${fy-lvl+2}" fill="${col}" opacity=".9"/>`;
+    s += `<ellipse cx="${fx}" cy="${lvl}" rx="40" ry="3" fill="#fff" opacity=".35"/>`;
+    if (lk.brown > 0.12) for (let i = 0; i < 14; i++) { const x = fx - 30 + ((i * 37) % 60), y = fy - 6 - ((i * 23) % Math.max(8, fy - lvl - 8)); s += `<circle cx="${x}" cy="${y}" r="1.3" fill="#78350f" opacity=".7"/>`; }
+    if (f.T > 88) for (let i = 0; i < 6; i++) s += `<circle cx="${fx - 24 + i * 9}" cy="${fy - 8}" r="${1.6 + (i % 2)}" fill="#fff" opacity=".8"><animate attributeName="cy" values="${fy - 8};${lvl + 2}" dur="${0.9 + i * 0.13}s" repeatCount="indefinite"/></circle>`;
+    if (c.loc === 'buret' && performance.now() - lastDropAt < 700 && lk.pink > 0.05) s += `<circle cx="${fx}" cy="${lvl + 6}" r="9" fill="#a21caf" opacity=".35"/>`;
+    s += `</g>`;
+  } else if (c.w.transferred) s += `<path d="M${fx-16} ${fy-3} q16 -8 32 0 z" fill="#fff" stroke="#cbd5e1"/>`;
+  s += `<path d="${P}" fill="url(#gGlass)" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round"/>`;
+  s += `<path d="M${fx-13} ${fy-100} h26" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`;
+  for (const [ml, y] of [[50, 22], [100, 40], [150, 56]]) s += `<path d="M${fx+16} ${fy-y} h8" stroke="#64748b" stroke-width=".8"/><text x="${fx+26}" y="${fy-y+3}" font-size="6" fill="#64748b">${ml}</text>`;
+  s += `<path d="M${fx-26} ${fy-30} q-4 10 -2 22" stroke="#fff" stroke-width="2.5" opacity=".6" fill="none" stroke-linecap="round"/>`;
+  // thermometer
+  const tx1 = fx + 3, ty1 = fy - 114, tx2 = fx + 12, ty2 = fy - 12, frac = Math.max(0, Math.min(1, (f.T - 0) / 110)), len = 0.86;
+  const cy = ty2 - (ty2 - ty1) * len * frac, cx = tx2 - (tx2 - tx1) * len * frac;
+  s += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/><line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" opacity=".35"/>`;
+  s += `<line x1="${tx2}" y1="${ty2}" x2="${cx}" y2="${cy}" stroke="#dc2626" stroke-width="2"/><circle cx="${tx2}" cy="${ty2}" r="3.6" fill="#dc2626"/>`;
+  s += `<g><rect x="${fx+40}" y="${fy-96}" width="46" height="18" rx="9" fill="#fff" stroke="#fca5a5"/><text x="${fx+63}" y="${fy-83}" font-size="11" font-weight="700" text-anchor="middle" fill="#b91c1c">${f.T.toFixed(0)} °C</text><path d="M${fx+40} ${fy-87} L${tx1+4} ${ty1+16}" stroke="#fca5a5"/></g>`;
+  if (f.T > 75) for (let i = 0; i < 3; i++) s += `<path d="M${fx - 6 + i * 6} ${fy - 104} q-5 -8 0 -16 q5 -8 0 -16" stroke="#cbd5e1" stroke-width="2.5" fill="none" opacity=".75"><animate attributeName="opacity" values=".1;.8;.1" dur="${1.6 + i * 0.4}s" repeatCount="indefinite"/></path>`;
+  return s;
+}
 function draw(){ const c = cur(); if (!c) return; const b = ctx().buret, f = c.flask, w = c.w;
-  let s = '';
-  // bench + tile
-  s += `<rect x="0" y="380" width="640" height="60" fill="#d6d3d1"/><rect x="0" y="376" width="640" height="6" fill="#a8a29e"/>`;
-  // balance
-  s += `<g><rect x="20" y="300" width="150" height="76" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="40" y="345" width="110" height="22" rx="4" fill="#0f172a"/><text x="144" y="362" fill="#4ade80" font-family="ui-monospace,Menlo,monospace" font-size="16" text-anchor="end">${(f && !w.paper && false) ? '' : balanceReading().toFixed(4)} g</text>
-    <rect x="35" y="292" width="120" height="10" rx="3" fill="#94a3b8"/>`;
-  if (w.paper && !w.paperGone && (!w.transferred || !w.rinsed)) s += `<path d="M48 291 L95 283 L142 291 Z" fill="#fff" stroke="#cbd5e1"/>`;
-  if (w.solid > 0 && !w.transferred) { const hgt = Math.min(14, 4 + w.solid * 30); s += `<path d="M${95 - hgt * 1.4} 288 Q95 ${288 - hgt} ${95 + hgt * 1.4} 288 Z" fill="#fff" stroke="#94a3b8"/>`; }
-  s += `<text x="95" y="396" text-anchor="middle" font-size="13" fill="#44403c">analytical balance</text></g>`;
-  // reagent bottle
-  s += `<g><rect x="192" y="318" width="34" height="58" rx="6" fill="#7e22ce" opacity=".85"/><rect x="198" y="306" width="22" height="14" fill="#334155"/><text x="209" y="350" font-size="9" fill="#fff" text-anchor="middle">KMnO₄</text></g>`;
-  // hot plate
-  const hot = ctx().plateOn; s += `<g><rect x="250" y="352" width="140" height="26" rx="6" fill="#475569"/><rect x="258" y="344" width="124" height="10" rx="3" fill="${hot ? '#f87171' : '#94a3b8'}"/>${hot ? '<rect x="258" y="344" width="124" height="10" rx="3" fill="#ef4444" opacity=".6"><animate attributeName="opacity" values=".3;.8;.3" dur="1.6s" repeatCount="indefinite"/></rect>' : ''}<circle cx="372" cy="365" r="6" fill="${hot ? '#fde047' : '#cbd5e1'}"/><text x="320" y="396" text-anchor="middle" font-size="13" fill="#44403c">hot plate</text></g>`;
-  // ring stand + buret
-  s += `<rect x="560" y="40" width="8" height="338" fill="#64748b"/><rect x="520" y="370" width="100" height="10" rx="3" fill="#475569"/><rect x="495" y="90" width="70" height="7" fill="#64748b"/>`;
-  const bx = 482, by0 = 40, by25 = 280; const yv = v => by0 + (v / 25) * (by25 - by0);
-  s += `<rect x="${bx}" y="22" width="22" height="270" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>`;
-  if (b.filled) { const yl = Math.max(22, yv(Math.min(25.6, b.r))); s += `<rect x="${bx + 2}" y="${yl}" width="18" height="${292 - yl}" fill="#6b21a8" opacity=".9"/>`; }
-  for (let v = 0; v <= 25; v++) { const y = yv(v); s += `<line x1="${bx}" x2="${bx + (v % 5 ? 6 : 11)}" y1="${y}" y2="${y}" stroke="#334155" stroke-width="${v % 5 ? .7 : 1.2}"/>`; if (v % 5 === 0) s += `<text x="${bx - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="#334155">${v}</text>`; }
-  s += `<rect x="${bx - 6}" y="292" width="34" height="9" rx="3" fill="#1e293b"/><path d="M${bx + 11} 301 v18" stroke="#94a3b8" stroke-width="4"/>${b.filled ? `<path d="M${bx + 11} 301 v18" stroke="#6b21a8" stroke-width="2"/>` : ''}`;
-  if (b.bubble && b.filled) s += `<circle cx="${bx + 11}" cy="311" r="2.6" fill="#fff" stroke="#94a3b8"/>`;
-  if (streaming) s += `<path d="M${bx + 11} 320 v${c.loc === 'buret' && f ? 30 : 40}" stroke="#7e22ce" stroke-width="2.4"><animate attributeName="stroke-dasharray" values="4,3;3,4" dur=".3s" repeatCount="indefinite"/></path>`;
-  // white tile
-  s += `<rect x="440" y="370" width="110" height="7" fill="#fff" stroke="#e5e7eb"/>`;
-  // waste beaker if no flask under buret
-  if (!(f && c.loc === 'buret')) s += `<g><path d="M473 340 h40 v36 h-40 z" fill="rgba(226,232,240,.6)" stroke="#64748b"/><text x="493" y="335" font-size="10" text-anchor="middle" fill="#475569">waste</text></g>`;
+  let s = DEFS;
+  s += `<rect x="0" y="0" width="640" height="${BENCH}" fill="url(#gWall)"/>`;
+  for (let y = 40; y < BENCH; y += 48) s += `<line x1="0" x2="640" y1="${y}" y2="${y}" stroke="#e2e8f0"/>`;
+  s += `<rect x="0" y="${BENCH}" width="640" height="${440 - BENCH}" fill="url(#gBench)"/><rect x="0" y="${BENCH}" width="640" height="3" fill="#5b6472"/>`;
+  // highlight the active station
+  const spot = {balance:[90, 140], flask:[340, 120], buret:[505, 120]}[station]; if (spot) s += `<ellipse cx="${spot[0]}" cy="${BENCH}" rx="${spot[1] / 1.4}" ry="10" fill="url(#gSpot)"/>`;
+  // ---- balance with draft shield
+  s += `<g><rect x="18" y="292" width="144" height="44" rx="7" fill="#e5e7eb" stroke="#94a3b8"/><rect x="42" y="304" width="96" height="22" rx="4" fill="#0b1220"/>
+    <text x="132" y="320" fill="#4ade80" font-family="ui-monospace,Menlo,monospace" font-size="14" text-anchor="end">${balanceReading().toFixed(4)} g</text>
+    <circle cx="30" cy="315" r="4" fill="#cbd5e1"/><circle cx="150" cy="315" r="4" fill="#cbd5e1"/>
+    <rect x="26" y="196" width="128" height="96" rx="4" fill="#e0f2fe" fill-opacity=".35" stroke="#94a3b8"/><line x1="90" y1="196" x2="90" y2="292" stroke="#cbd5e1"/><rect x="26" y="192" width="128" height="6" rx="2" fill="#94a3b8"/>
+    <rect x="86" y="282" width="8" height="8" fill="#94a3b8"/><ellipse cx="90" cy="281" rx="38" ry="4.5" fill="url(#gMetal)"/>`;
+  if (w.paper && !w.transferred) s += `<path d="M58 279 L90 273 L122 279 L90 284 Z" fill="#fff" stroke="#cbd5e1"/>`;
+  if (w.solid > 0 && !w.transferred) { const h = Math.min(12, 3 + w.solid * 22), r = 6 + h * 1.1; s += `<path d="M${90 - r} 279 Q90 ${279 - h * 1.8} ${90 + r} 279 Z" fill="#fff" stroke="#94a3b8" stroke-width=".8"/>`; for (let i = 0; i < 5; i++) s += `<circle cx="${90 - r / 2 + i * r / 4}" cy="${278 - (i % 2) * h / 2}" r=".9" fill="#cbd5e1"/>`; }
+  s += `</g>`;
+  // ---- reagents: wash bottle, acid, solid jar
+  s += `<g><path d="M178 336 v-40 q0 -8 8 -8 h12 q8 0 8 8 v40 z" fill="#f8fafc" stroke="#94a3b8"/><path d="M192 288 v-8 q0 -4 6 -6 l14 -8" stroke="#94a3b8" stroke-width="3" fill="none"/><rect x="181" y="304" width="22" height="16" rx="2" fill="#dbeafe"/><text x="192" y="315" font-size="6.5" text-anchor="middle" fill="#1e3a8a">DI H₂O</text></g>`;
+  s += `<g><rect x="214" y="294" width="26" height="42" rx="5" fill="#fef3c7" stroke="#92400e" stroke-opacity=".5"/><rect x="220" y="284" width="14" height="11" fill="#334155"/><rect x="216" y="304" width="22" height="20" fill="#fff"/><text x="227" y="312" font-size="6" text-anchor="middle" fill="#111">6.0 M</text><text x="227" y="320" font-size="6" text-anchor="middle" fill="#111">H₂SO₄</text><rect x="216" y="324" width="22" height="3" fill="#dc2626"/></g>`;
+  const unkLabel = kind() === 'std' ? 'Na₂C₂O₄' : 'Unknown';
+  s += `<g><rect x="248" y="308" width="26" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><rect x="246" y="302" width="30" height="7" rx="2" fill="${kind() === 'std' ? '#0ea5e9' : '#f59e0b'}"/><text x="261" y="324" font-size="5.6" text-anchor="middle" fill="#111">${unkLabel}</text></g>`;
+  // ---- hot plate
+  const hot = ctx().plateOn;
+  s += `<g>${hot ? `<ellipse cx="340" cy="318" rx="64" ry="14" fill="url(#gGlow)"/>` : ''}<rect x="282" y="318" width="116" height="18" rx="4" fill="#e5e7eb" stroke="#94a3b8"/><rect x="286" y="312" width="108" height="8" rx="2" fill="${hot ? '#fdba74' : 'url(#gPlate)'}" stroke="#94a3b8"/>
+    <circle cx="300" cy="327" r="5" fill="#475569"/><line x1="300" y1="327" x2="${hot ? 304 : 300}" y2="${hot ? 323 : 322}" stroke="#fff" stroke-width="1.5"/><circle cx="384" cy="327" r="3" fill="${hot ? '#ef4444' : '#94a3b8'}"/>${hot ? '<text x="366" y="330" font-size="6" fill="#b91c1c" font-weight="700">HOT</text>' : ''}</g>`;
+  // ---- ring stand, clamp, buret
+  const bx = 505, top = 12, y0 = 24, y25 = 184, yv = v => y0 + (v / 25) * (y25 - y0);
+  s += `<rect x="548" y="330" width="80" height="7" rx="2" fill="#475569"/><rect x="584" y="26" width="7" height="306" fill="url(#gMetal)"/>`;
+  s += `<rect x="${bx + 12}" y="96" width="74" height="6" fill="#64748b"/><rect x="${bx - 2}" y="92" width="18" height="14" rx="3" fill="#334155"/><rect x="${bx + 9}" y="140" width="77" height="5" fill="#64748b"/><rect x="${bx - 2}" y="136" width="18" height="12" rx="3" fill="#334155"/>`;
+  s += `<rect x="${bx}" y="${top}" width="14" height="${y25 - top + 10}" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>`;
+  if (b.filled) { const yl = Math.max(top + 2, yv(Math.min(25.6, b.r))); s += `<rect x="${bx + 1.5}" y="${yl}" width="11" height="${y25 + 9 - yl}" fill="url(#gPurple)"/><path d="M${bx + 1.5} ${yl} q5.5 3 11 0" fill="#3b0764"/>`; }
+  s += `<rect x="${bx}" y="${top}" width="14" height="${y25 - top + 10}" rx="3" fill="url(#gGlass)"/>`;
+  for (let v = 0; v <= 25; v++) { const y = yv(v); s += `<line x1="${bx}" x2="${bx + (v % 5 ? 4 : 8)}" y1="${y}" y2="${y}" stroke="#334155" stroke-width="${v % 5 ? .5 : 1}"/>`; if (v % 5 === 0) s += `<text x="${bx - 3}" y="${y + 3}" font-size="8" text-anchor="end" fill="#334155">${v}</text>`; }
+  // stopcock + tip
+  const open = streaming;
+  s += `<path d="M${bx + 3} ${y25 + 10} h8 l-1 8 h-6 z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="${bx - 4}" y="${y25 + 18}" width="22" height="7" rx="3" fill="#1d4ed8"/>`;
+  s += `<rect x="${bx + (open ? 5 : -10)}" y="${y25 + (open ? 8 : 19)}" width="${open ? 4 : 34}" height="${open ? 24 : 5}" rx="2" fill="#2563eb"/>`;
+  s += `<path d="M${bx + 5} ${y25 + 25} h4 l-1 34 h-2 z" fill="#f1f5f9" stroke="#64748b" stroke-width=".8"/>`;
+  if (b.filled) s += `<path d="M${bx + 6} ${y25 + 25} h2 l-.5 33 h-1 z" fill="#6b21a8"/>`;
+  if (b.bubble && b.filled) s += `<ellipse cx="${bx + 7}" cy="${y25 + 40}" rx="1.6" ry="3" fill="#fff" stroke="#94a3b8" stroke-width=".5"/>`;
+  const tipY = y25 + 59;
+  const underFlask = f && c.loc === 'buret';
+  const liqTop = underFlask ? BENCH - 2 - Math.min(70, 6 + (f.water + f.acid + f.added) * 0.82) : BENCH - 22;
+  if (open) s += `<line x1="${bx + 7}" y1="${tipY}" x2="${bx + 7}" y2="${liqTop}" stroke="#7e22ce" stroke-width="2"><animate attributeName="stroke-dasharray" values="5,2;2,5" dur=".25s" repeatCount="indefinite"/></line>`;
+  const dt = performance.now() - lastDropAt; if (dt < 450) { const y = tipY + (liqTop - tipY) * (dt / 450); s += `<ellipse cx="${bx + 7}" cy="${y}" rx="2" ry="2.8" fill="#7e22ce"/>`; }
+  // white tile + waste beaker
+  s += `<rect x="${bx - 40}" y="${BENCH - 4}" width="94" height="5" rx="1" fill="#fff" stroke="#e5e7eb"/>`;
+  if (!underFlask) s += `<g><path d="M${bx - 14} ${BENCH - 40} h42 v34 q0 6 -6 6 h-30 q-6 0 -6 -6 z" fill="url(#gGlass)" stroke="#64748b"/><rect x="${bx - 12}" y="${BENCH - 16}" width="38" height="10" fill="#c4b5fd" opacity=".5"/><text x="${bx + 7}" y="${BENCH - 22}" font-size="7" text-anchor="middle" fill="#475569">waste</text></g>`;
+  // KMnO4 stock bottle
+  s += `<g><rect x="604" y="294" width="28" height="42" rx="5" fill="#581c87" stroke="#3b0764"/><rect x="611" y="284" width="14" height="11" fill="#334155"/><rect x="606" y="304" width="24" height="18" fill="#fff"/><text x="618" y="312" font-size="5.8" text-anchor="middle" fill="#111">KMnO₄</text><text x="618" y="319" font-size="5.2" text-anchor="middle" fill="#111">~0.02 M</text></g>`;
   // flask
-  if (f) { const fx = c.loc === 'buret' ? bx + 11 : 320, fy = c.loc === 'buret' ? 376 : 344; const col = flaskColor(f), vol = f.water + f.acid + f.added, lvl = Math.min(44, 8 + vol * 0.55);
-    s += `<g transform="translate(${fx} ${fy}) scale(1.2) translate(${-fx} ${-fy})"><path d="M${fx - 8} ${fy - 62} h16 v18 l26 44 h-68 l26 -44 z" fill="rgba(241,245,249,.5)" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>`;
-    if (vol > 0.5) { const yTop = fy - lvl, half = 34 - Math.max(0, (lvl - 0) * 0.55) + 0; const wTop = Math.max(10, 34 - (lvl * (26 / 44))); s += `<path d="M${fx - wTop} ${yTop} h${wTop * 2} L${fx + 34} ${fy} h-68 z" fill="${col}" opacity=".92"/>`; }
-    else if (w.transferred) s += `<path d="M${fx - 12} ${fy - 2} Q${fx} ${fy - 9} ${fx + 12} ${fy - 2} Z" fill="#fff" stroke="#94a3b8"/>`;
-    s += `<path d="M${fx + 4} ${fy - 74} L${fx + 12} ${fy - 6}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><text x="${fx + 22}" y="${fy - 64}" font-size="12" font-weight="700" fill="#b91c1c">${f.T.toFixed(0)} °C</text>`;
-    if (f.T > 78) s += `<path d="M${fx - 4} ${fy - 70} q-6 -10 0 -20 q6 -10 0 -20" stroke="#cbd5e1" stroke-width="3" fill="none" opacity=".8"/>`;
-    s += `</g>`; }
-  s += `<text x="${bx + 11}" y="15" font-size="12" text-anchor="middle" fill="#334155">buret</text>`;
+  if (f) s += flaskSVG(underFlask ? bx + 7 : 340, underFlask ? BENCH - 4 : 312, f, c);
+  // labels on the bench front
+  s += `<g font-size="11" fill="#e5e7eb" text-anchor="middle"><text x="90" y="356">analytical balance</text><text x="226" y="356">reagents</text><text x="340" y="356">hot plate</text><text x="${bx + 7}" y="356">buret</text></g>`;
   $('#scene').innerHTML = s;
-  const narrow = matchMedia('(max-width:860px)').matches; $('#scene').setAttribute('viewBox', narrow && station === 'buret' ? '380 0 260 420' : narrow && station === 'flask' ? '170 220 300 200' : '0 0 640 440');
-  $('#scene').setAttribute('aria-label', 'Lab bench. Balance reads ' + balanceReading().toFixed(4) + ' g. ' + (f ? 'Flask ' + (c.loc === 'buret' ? 'under the buret' : 'on the hot plate') + ', ' + E.look(f).label + ', ' + f.T.toFixed(0) + ' °C. ' : '') + (b.filled ? 'Buret filled.' : 'Buret empty.'));
+  const narrow = matchMedia('(max-width:860px)').matches;
+  $('#scene').setAttribute('viewBox', !narrow ? '0 0 640 370' : station === 'buret' ? '420 0 220 370' : station === 'flask' ? '170 150 260 215' : '0 170 290 195');
+  $('#scene').setAttribute('aria-label', 'Lab bench. Balance reads ' + balanceReading().toFixed(4) + ' g. ' + (f ? 'Flask ' + (c.loc === 'buret' ? 'under the buret' : 'on the hot plate') + ', ' + E.look(f).label + ', ' + f.T.toFixed(0) + ' °C. ' : '') + (b.filled ? 'Buret reads about ' + b.r.toFixed(1) + ' mL.' : 'Buret empty.'));
 }
 
 // ------------------------------------------------------------------ dialog
