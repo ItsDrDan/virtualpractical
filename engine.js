@@ -56,9 +56,12 @@
       added: 0, maxMnO2: 0, maxT: 22, minTitrT: 999, decomposed: 0, titrStarted: false, overshootPeak: 0, ...opts };
   }
   function volL(f) { return Math.max(0.005, (f.water + f.acid + f.added) / 1000); }
-  function step(f, dt, plateOn) {
+  // Hot plate dial 1-10: each setting holds the flask near its own temperature (setting 5 is about 70 °C; 10 boils it).
+  const plateSet = d => 22 + 9.6 * d;
+  function step(f, dt, heat) {
+    const dial = heat === true ? 10 : (+heat || 0);
     // temperature
-    if (f.onPlate && plateOn) f.T = Math.min(99.5, f.T + (112 - f.T) * 0.022 * dt); // water boils at about 100 °C
+    if (f.onPlate && dial > 0) f.T = Math.min(99.5, f.T + (plateSet(dial) - f.T) * 0.03 * dt); // water boils at about 100 °C
     else f.T -= (f.T - 22) * 0.0021 * dt;
     if (f.T > f.maxT) f.maxT = f.T;
     if (f.titrStarted && f.E > 0 && f.T < f.minTitrT) f.minTitrT = f.T;
@@ -182,7 +185,7 @@
   }
   function grade(rec, truth) { const p1 = gradePart(1, rec, truth), p2 = gradePart(2, rec, truth); const raw = p1.score + p2.score; return { p1, p2, raw: +raw.toFixed(2), scaled60: +(raw / 90 * 60).toFixed(1) }; }
 
-  const api = { MM, DROP, HALF, STREAM, rng, fnv, makeCode, readCode, normCode, newFlask, step, addTitrant, look, idealVolume, volL,
+  const api = { MM, DROP, HALF, STREAM, plateSet, rng, fnv, makeCode, readCode, normCode, newFlask, step, addTitrant, look, idealVolume, volL,
     GCRIT, mean, sd, grubbs, round1sf, reportPair, molarityFor, percentFor, packRecord, unpackRecord, gradePart, grade, BANDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Exp5i = api;
 })(typeof window !== 'undefined' ? window : globalThis);

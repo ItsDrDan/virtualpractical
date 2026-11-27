@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp 5i Make-up: Start Here</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="CHEM 1A Exp 5i make-up lab practical: what to do, the student packet, the virtual lab, and where to upload your reports.">
+<style>
+:root{--coral:#e0675a;--ink:#1f2937;--muted:#5b6474;--line:#e5e7eb;--ok:#15803d;--bad:#b91c1c;--violet:#7c3aed;--teal:#14b8a6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fdf2f8 0%,#eef2ff 45%,#ecfeff 100%);min-height:100vh;line-height:1.5}
+main{max-width:920px;margin:0 auto;padding:14px}
+button,input,select,textarea{font:inherit;font-size:16px}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 8px 30px rgba(31,41,55,.08)}
+.badge{font-size:13px;color:var(--muted);font-weight:600}
+h1{margin:4px 0 2px;font-size:clamp(26px,4.6vw,38px);line-height:1.1}h1 .a{color:var(--coral)}h1 .b{background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;color:var(--muted)}.logo{width:96px;height:96px;object-fit:contain;flex:0 0 auto}
+.card{background:#fff;border-radius:22px;padding:16px 20px;box-shadow:0 8px 30px rgba(31,41,55,.07);margin-top:14px}
+h2{margin:0 0 6px;font-size:21px}
+.steps{display:grid;gap:12px;margin-top:14px}
+.step{display:grid;grid-template-columns:52px 1fr;gap:14px;background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 8px 30px rgba(31,41,55,.07)}
+.num{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
+.step h2{font-size:19px;margin:2px 0 4px}.pts{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;background:#f1f5f9;color:#334155;margin-left:6px;white-space:nowrap}
+.step p{margin:4px 0}.step ul{margin:4px 0;padding-left:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;border:0;border-radius:14px;padding:10px 16px;font-weight:700;cursor:pointer;background:#eef2ff;color:#1e3a8a;text-decoration:none;touch-action:manipulation}
+.btn.primary{background:linear-gradient(180deg,#4f8df7,#2f6fe0);color:#fff;box-shadow:0 3px 0 #1f4fb0}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+input,select,textarea{min-height:46px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;width:100%}
+.grow{flex:1 1 220px}.grow input,.grow select{width:100%}
+.drop{border:2px dashed #a5b4fc;border-radius:16px;padding:16px;text-align:center;background:#f5f3ff;margin-top:10px}
+.drop.on{background:#ede9fe;border-color:var(--violet)}
+.files{list-style:none;padding:0;margin:8px 0}.files li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px;font-size:15px}
+.files button{min-height:36px;border:1.5px solid #fecdd3;background:#fff;color:#9f1239;border-radius:10px;padding:2px 10px;cursor:pointer}
+.msg{border-radius:12px;padding:10px 12px;margin-top:10px}.msg.ok{background:#f0fdf4;border-left:6px solid var(--ok)}.msg.bad{background:#fff1f2;border-left:6px solid var(--coral)}.msg.info{background:#eff6ff;border-left:6px solid #60a5fa}
+.small{font-size:14px}.muted{color:var(--muted)}
+progress{width:100%;height:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:6px 4px}th{color:var(--muted);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:600px){.step{grid-template-columns:1fr}.logo{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div>
+    <div class="badge">🧪 CHEM 1A • ItsDrDan</div>
+    <h1><span class="a">Exp 5i Make-up</span> <span class="b">Start Here</span></h1>
+    <p class="sub">Everything for your make-up lab practical is on this page: what to do, in order, and where to turn it in.</p>
+  </div>
+  <img class="logo" src="logo.png" alt="" width="96" height="96">
+</header>
+
+<section class="card" aria-labelledby="hPacket">
+  <h2 id="hPacket">📄 Student Packet</h2>
+  <p>Read this first. It has the instructions, the pre-lab and post-lab questions, and the grading rubric.</p>
+  <div class="row"><a class="btn primary" href="Exp5i_Makeup_Student_Packet.pdf" target="_blank" rel="noopener">Open the Student Packet (PDF)</a></div>
+</section>
+
+<div class="steps">
+  <section class="step" aria-labelledby="h1s">
+    <div class="num" style="background:#f59e0b" aria-hidden="true">1</div>
+    <div><h2 id="h1s">Pre-lab report <span class="pts">15 points</span></h2>
+      <p>Do Part A of the packet (purpose, introduction, safety, chemicals, procedure flowchart, sample calculations).</p>
+      <p><b>Upload it below before you start Part I</b> of the virtual lab.</p></div>
+  </section>
+  <section class="step" aria-labelledby="h2s">
+    <div class="num" style="background:#7c3aed" aria-hidden="true">2</div>
+    <div><h2 id="h2s">Virtual lab practical <span class="pts">60 points</span></h2>
+      <ul><li>Open the lab and type your name and the <b>code Dr. Dan sent you</b>. Use the same browser on the same device the whole time.</li>
+        <li>Try <b>Practice Day</b> first (not graded), then the Safety Check, Part I and Part II (at least 4 good trials each), and Results.</li>
+        <li>Copy every reading into your paper notebook as you go.</li>
+        <li>At the end, press <b>Send to Dr. Dan</b> on the Results page. That turns in your lab record.</li></ul>
+      <div class="row"><a class="btn primary" href="./" target="_blank" rel="noopener">Open the virtual lab</a></div></div>
+  </section>
+  <section class="step" aria-labelledby="h3s">
+    <div class="num" style="background:#14b8a6" aria-hidden="true">3</div>
+    <div><h2 id="h3s">Post-lab report <span class="pts">25 points</span></h2>
+      <p>Do Part C of the packet: your notebook pages, results table, calculations, accuracy and precision, error analysis, and questions. <b>Upload it below.</b></p></div>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="hUp" id="upload">
+  <h2 id="hUp">📤 Turn in a report</h2>
+  <p class="small muted">PDF is best. Photos of handwritten pages are fine if they are clear and right side up. You can pick several files at once (up to 15).</p>
+  <div class="row">
+    <label class="f grow">Your name<input id="nm" autocomplete="name" placeholder="First Last"></label>
+    <label class="f grow">Your college email<input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@my.scccd.edu"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label class="f grow">What are you turning in?<select id="part">
+      <option value="">Choose one</option>
+      <option>Pre-lab report</option>
+      <option>Post-lab report</option>
+      <option>Notebook pages</option>
+      <option>Other</option></select></label>
+  </div>
+  <div class="drop" id="drop">
+    <p style="margin:0 0 8px"><b>Drag files here</b> or</p>
+    <label class="btn" for="pick">Choose files</label>
+    <input type="file" id="pick" class="sr" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,.docx,.doc,application/pdf,image/*">
+    <ul class="files" id="list" aria-label="Files to upload"></ul>
+  </div>
+  <label class="f" style="margin-top:10px">Note to Dr. Dan (optional)<textarea id="note" maxlength="1000"></textarea></label>
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="send">📤 Upload to Dr. Dan</button></div>
+  <progress id="prog" class="hide" max="1" value="0" hidden></progress>
+  <div id="msg" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="hMine">
+  <h2 id="hMine">✅ What you have turned in (this device)</h2>
+  <div id="mine"><p class="muted small">Nothing yet.</p></div>
+  <p class="small muted">Dr. Dan gets an email for every upload. Keep your receipt number in case you need to ask about one.</p>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const REPORT_URL = 'https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+const LAB = 'Exp 5i Virtual Practical', KEY = 'vp5i.uploads.v1', MAX = 22 * 1024 * 1024, MAXN = 15;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+st.sent = st.sent || [];
+// reuse the name/email saved by the lab page when there is one
+try { const lab = JSON.parse(localStorage.getItem('vp5i.v1')) || {}; if (!st.name && lab.name) st.name = lab.name; if (!st.email && lab.email) st.email = lab.email; } catch (e) {}
+$('#nm').value = st.name || ''; $('#em').value = st.email || '';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+$('#nm').oninput = e => { st.name = e.target.value.trim(); save(); };
+$('#em').oninput = e => { st.email = e.target.value.trim(); save(); };
+
+let files = [];
+const mb = n => (n / 1048576).toFixed(1) + ' MB';
+function showList(){ $('#list').innerHTML = files.map((f, i) => `<li><span>${esc(f.name)} <span class="muted small">(${mb(f.size)})</span></span><button type="button" data-x="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { files.splice(+b.dataset.x, 1); showList(); }); }
+function add(list){ for (const f of list) { if (files.length >= MAXN) { say('You can send up to ' + MAXN + ' files at once.', 'bad'); break; } files.push(f); } showList(); }
+$('#pick').onchange = e => { add(e.target.files); e.target.value = ''; };
+const dz = $('#drop');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('on'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('on'); }));
+dz.addEventListener('drop', e => add(e.dataTransfer.files));
+
+function say(t, cls){ $('#msg').innerHTML = t ? `<div class="msg ${cls || 'info'}">${t}</div>` : ''; }
+
+const TYPES = {pdf:'application/pdf', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', heic:'image/heic', heif:'image/heif', webp:'image/webp', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc:'application/msword'};
+const typeOf = f => { const t = (f.type || '').toLowerCase(); if (Object.values(TYPES).includes(t)) return t; return TYPES[(f.name.split('.').pop() || '').toLowerCase()] || ''; };
+const b64 = buf => { let s = '', b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+// Big photos are shrunk to a readable JPEG (long side 2200 px) so uploads stay fast on a phone.
+async function prep(f){ const type = typeOf(f);
+  if (!type) throw new Error(f.name + ' is not a PDF, photo, or Word file.');
+  if (type.startsWith('image/') && f.size > 1.2 * 1048576) {
+    try { const bmp = await createImageBitmap(f); const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      if (blob && blob.size < f.size) return {name: f.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', size: blob.size, b64: b64(await blob.arrayBuffer())};
+    } catch (e) { /* browser cannot read this image: send it as is */ } }
+  return {name: f.name, type, size: f.size, b64: b64(await f.arrayBuffer())}; }
+
+$('#send').onclick = async () => {
+  const name = $('#nm').value.trim(), email = $('#em').value.trim(), part = $('#part').value;
+  if (!name) return say('Type your name.', 'bad');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Type your email so Dr. Dan can reply.', 'bad');
+  if (!part) return say('Choose what you are turning in.', 'bad');
+  if (!files.length) return say('Choose at least one file.', 'bad');
+  $('#send').disabled = true; say('Getting your files ready…');
+  try {
+    const out = []; let total = 0;
+    for (const f of files) { const p = await prep(f); total += p.size; out.push(p); }
+    if (total > MAX) throw new Error('Your files are ' + mb(total) + ' together. The limit is 22 MB: send them in two uploads, or save the photos as one PDF.');
+    say('Uploading ' + out.length + ' file' + (out.length > 1 ? 's' : '') + ' (' + mb(total) + ')… keep this page open.');
+    const pr = $('#prog'); pr.hidden = false; pr.removeAttribute('value');
+    const r = await fetch(REPORT_URL, {method: 'POST', body: JSON.stringify({kind: 'vlab-file', lab: LAB, part, name, email, note: $('#note').value.trim(), files: out.map(({name, type, b64}) => ({name, type, b64}))})});
+    pr.hidden = true;
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!j.ok) throw new Error(j.error ? 'The upload was refused: ' + j.error + '.' : 'The upload did not go through.');
+    st.sent.unshift({t: Date.now(), part, n: out.length, names: out.map(x => x.name), receipt: j.receipt}); save();
+    files = []; showList(); $('#note').value = ''; $('#part').value = '';
+    say('✅ <b>' + esc(part) + ' turned in.</b> Receipt <b>' + esc(j.receipt) + '</b>. Dr. Dan has it. You can upload again if you need to fix something; he sees every version.', 'ok');
+    showMine();
+  } catch (e) { $('#prog').hidden = true; say(esc(e.message || 'Something went wrong.') + ' Check your connection and try again. If it keeps failing, email the files to Dr. Dan.', 'bad'); }
+  $('#send').disabled = false; };
+
+function showMine(){ if (!st.sent.length) return;
+  $('#mine').innerHTML = '<table><thead><tr><th>When</th><th>What</th><th>Files</th><th>Receipt</th></tr></thead><tbody>' + st.sent.map(x => `<tr><td>${new Date(x.t).toLocaleString()}</td><td>${esc(x.part)}</td><td>${x.n}</td><td><b>${esc(x.receipt)}</b></td></tr>`).join('') + '</tbody></table>'; }
+showMine();
+})();
+</script>
+<script id="canvasAutoResize">/* keeps a Canvas iframe the right height */
+(function(){if(window.parent===window)return;const c=document.querySelector('main');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true});addEventListener('resize',s);s()})();
+</script>
+</body>
+</html>

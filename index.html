@@ -102,6 +102,12 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
 .eye{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.eye .btn{min-height:40px;padding:6px 12px;font-size:14.5px}.eye b{font-size:14.5px}
 .btn,.tab,.opt{touch-action:manipulation}
+/* steady heights while titrating, so the bench does not jump when messages change */
+.gauges .g{min-height:80px;display:flex;flex-direction:column;justify-content:center}
+#nextBar{min-height:64px}
+#obs{min-height:100px}
+@media (max-width:860px){.gauges .g{min-height:70px}#obs{min-height:110px}}
+.dialrow{margin:8px 2px 4px}.dialrow label{font-weight:700;font-size:14.5px}.dialctl{display:flex;gap:8px;align-items:center;margin-top:4px}.dialctl input{flex:1;accent-color:#ea580c;height:32px}.stn .btn.dialbtn{min-height:40px;min-width:46px;padding:4px 10px;font-size:20px;line-height:1}
 #bStream{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}.hero,.modes,.no-print,details.how{display:none!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.print-only{display:block!important}}
@@ -124,6 +130,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   <details class="how">
     <summary>How to use this lab</summary>
     <ul>
+      <li>New here? Start with the <a href="start.html"><b>Start Here page</b></a>: the student packet, the order to do things, and where to upload your reports.</li>
       <li>Type your name and the code Dr. Dan gave you. No code yet? Use <b>Practice Day</b>.</li>
       <li>Pass the <b>Safety Check</b>, then do <b>Part I</b> (standardize) and <b>Part II</b> (unknown): at least 4 good trials each.</li>
       <li>Copy every reading into your paper lab notebook as you go (sign and date the pages).</li>
@@ -187,6 +194,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
           <div class="row"><button class="btn" id="bRinsePaper">Rinse weigh paper into flask</button><button class="btn" id="bWater">Add DI water (to ~25 mL)</button><button class="btn" id="bAcid">Add 5 mL 6.0 M H₂SO₄</button></div>
           <div class="grp">Heat</div>
           <div class="row"><button class="btn" id="bPlate">Hot plate: OFF</button><button class="btn" id="bMove">Move flask under buret</button></div>
+          <div class="dialrow"><label for="dial">Heat setting <b id="dialV">5</b> <span class="small muted" id="dialHint"></span></label><div class="dialctl"><button class="btn dialbtn" id="dialDn" aria-label="Turn the heat down">−</button><input type="range" id="dial" min="1" max="10" step="1" value="5" aria-describedby="dialHint"><button class="btn dialbtn" id="dialUp" aria-label="Turn the heat up">+</button></div></div>
           <p class="stnnote" id="noteFlask"></p>
         </div>
         <div id="stn-buret" class="stn">
@@ -233,7 +241,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 </div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=20261127b"></script>
 <script>
 (function(){
 'use strict';
@@ -274,6 +282,9 @@ function practiceTruth(){ if (!S.practice.truth) S.practice.truth = {M:+(0.0196+
 const isPractice = () => S.mode === 'practice';
 const partNo = () => S.mode === 'p1' ? 1 : S.mode === 'p2' ? 2 : null;
 const ctx = () => isPractice() ? S.practice : S.graded;
+const dialOf = () => ctx().dial ?? 5;
+const heatNow = () => ctx().plateOn ? dialOf() : 0;
+const holdsAbout = d => Math.min(100, Math.round(E.plateSet(d) / 5) * 5);
 const kind = () => isPractice() ? S.practice.kind : (S.mode === 'p1' ? 'std' : 'unk');
 const M_true = () => isPractice() ? practiceTruth().M : (truth()||{}).M;
 const P_true = () => isPractice() ? practiceTruth().pct : (truth()||{}).pct;
@@ -402,13 +413,21 @@ $('#bRinsePaper').onclick = () => { const c = cur(), w = c.w; if (!c.flask || w.
 $('#bWater').onclick = () => { const c = cur(); if (!c.flask) return; const f = c.flask; if (!c.w.rinsed && !c.w.paperGone) { c.w.paperGone = true; c.flags.push('paper not rinsed'); }
   if (f.water >= 24) { say('The flask already has about 25 mL of water.', ''); return; } f.water = 25; f.T = (f.T * 0 + 22); say('About 25 mL of DI water added. The solid dissolves.', '', f.acid ? 'Heat it to 55–65 °C.' : 'Add the 5 mL of 6.0 M H₂SO₄ next. Without acid, permanganate makes brown MnO₂.'); act(); };
 $('#bAcid').onclick = () => { const c = cur(); if (!c.flask) return; const f = c.flask; if (f.acid >= 5) { say('You already added the 5 mL of acid.', ''); return; } f.acid = 5; say('5 mL of 6.0 M H₂SO₄ added (graduated cylinder). Gloves on: it is corrosive.', '', 'Now heat the flask to 55–65 °C on the hot plate.'); act(); };
+function setDial(d){ d = Math.max(1, Math.min(10, Math.round(d))); if (d === dialOf()) return; ctx().dial = d; log('heat setting ' + d); act(); }
+$('#dial').oninput = e => setDial(+e.target.value); $('#dialDn').onclick = () => setDial(dialOf() - 1); $('#dialUp').onclick = () => setDial(dialOf() + 1);
 $('#bPlate').onclick = () => { const c = ctx(); c.plateOn = !c.plateOn; if (c.plateOn && !cur().flask) say('The hot plate is on, with nothing on it yet. Pour in your sample and add water and acid first.', 'warn'); act(); };
-$('#bMove').onclick = () => { const c = cur(); if (!c.flask) return; c.loc = c.loc === 'buret' ? 'plate' : 'buret';
+function gripCheck(go){ const c = cur(), key = isPractice() ? 'gripP' : 'gripG'; if (!c.flask || c.flask.T < 45 || S[key]) return go();
+  openDlg(`<h3 style="margin-top:0">The flask is ${c.flask.T.toFixed(0)} °C. How do you pick it up?</h3><div id="gripQ"><button class="btn opt" data-g="grip">With a flask grip (rubber tongs) around the neck</button><button class="btn opt" data-g="hand">With my bare hand, quickly</button><button class="btn opt" data-g="towel">With a folded paper towel</button></div><div class="fb" id="gripFb" role="status"></div>`);
+  const WHY = {hand:'Glass at 60 °C burns skin in a few seconds, and a jumpy grab can spill acid. Use the flask grip.', towel:'A paper towel slips on wet glass and lets heat through. Use the flask grip.'};
+  document.querySelectorAll('#gripQ [data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g; if (g === 'grip') { S[key] = true; log('flask grip: correct'); closeDlg(); go(); return; }
+    b.classList.add('wrong'); b.disabled = true; $('#gripFb').className = 'fb bad'; $('#gripFb').textContent = '✗ ' + WHY[g]; log('flask grip: chose ' + g); if (!c.flags.includes('reached for a hot flask without a grip')) c.flags.push('reached for a hot flask without a grip'); save(); }); }
+$('#bMove').onclick = () => gripCheck(moveFlask);
+function moveFlask(){ const c = cur(); if (!c.flask) return; c.loc = c.loc === 'buret' ? 'plate' : 'buret';
   if (c.loc === 'buret') { setStation('buret'); const f = c.flask; let coach = ''; if (f.T < 55) coach = 'It is only ' + f.T.toFixed(0) + ' °C. The reaction is too slow below 50 °C and MnO₂ forms. Heat to 55–65 °C first.'; else if (f.T > 70) coach = 'Hot! Above about 70 °C oxalate starts to break down. Let it cool to 65 °C or below.'; else coach = 'Good temperature. ' + (c.initial == null ? 'Read and record the initial buret reading, then add about 0.5 mL and wait for it to go colorless.' : 'Keep titrating.');
     say('Flask is under the buret on a white tile.', '', coach); }
-  else { setStation('flask'); ctx().plateOn = true; say('Flask is back on the hot plate. The hot plate is ON.', '', 'Watch the thermometer. Take it off between 55 and 65 °C.'); }
-  act(); };
-$('#bBackPlate').onclick = () => { if (cur().loc === 'buret') $('#bMove').onclick(); };
+  else { setStation('flask'); ctx().plateOn = true; say('Flask is back on the hot plate (heat setting ' + dialOf() + ').', '', 'Watch the thermometer. Take it off between 55 and 65 °C.'); }
+  act(); }
+$('#bBackPlate').onclick = () => { if (cur().loc === 'buret') gripCheck(moveFlask); };
 
 // --- buret
 $('#bRinseBuret').onclick = () => { const b = ctx().buret; if (cur().initial != null && cur().final == null) { say('Finish this trial before you rinse the buret.', 'warn'); return; }
@@ -572,7 +591,7 @@ const NEXT_TEXT = {bPaper:'Place a weigh paper on the balance.', bTare:'Tare the
   bRecMass:'Type the balance reading in your notebook and record it.', bTransfer:'Pour the solid into the flask.', bRinsePaper:'Rinse the weigh paper into the flask.', bWater:'Add the DI water.', bAcid:'Add the sulfuric acid.',
   bPlate:'Turn on the hot plate.', bRinseBuret:'While it heats: rinse the buret with KMnO₄.', bFill:'Fill the buret.', bStream:'', bMove:'Move the flask under the buret.', bRead:'', bDrop:'', bBackPlate:'Too cool: reheat on the hot plate.', bWatch:'', bNext:'Finish the trial and empty the flask into the waste.'};
 const STATION_OF = {bPaper:'balance', bTare:'balance', bScoop:'balance', bTap:'balance', bLess:'balance', bRecMass:'balance', bTransfer:'balance', bRinsePaper:'flask', bWater:'flask', bAcid:'flask', bPlate:'flask', bMove:'flask',
-  bRinseBuret:'buret', bFill:'buret', bRead:'buret', bStream:'buret', bDrop:'buret', bHalf:'buret', bWatch:'buret', bBackPlate:'buret'};
+  dial:'flask', bRinseBuret:'buret', bFill:'buret', bRead:'buret', bStream:'buret', bDrop:'buret', bHalf:'buret', bWatch:'buret', bBackPlate:'buret'};
 function nextStep(){ const c = cur(), b = ctx().buret, w = c.w, f = c.flask, k = kind(), lo = k === 'std' ? 0.10 : 0.31, hi = k === 'std' ? 0.14 : 0.49;
   if (c.final != null) return ['bNext'];
   if (benchClosed()) return [null, 'Time is up. Go to Results &amp; Lab Record and submit your work.'];
@@ -586,8 +605,9 @@ function nextStep(){ const c = cur(), b = ctx().buret, w = c.w, f = c.flask, k =
     if (!b.filled) return [b.rinsed ? 'bFill' : 'bRinseBuret'];
     if (b.bubble) return ['bStream', 'Flush the air bubble: hold the stopcock open over the waste beaker for a moment.'];
     if (b.r > 7) return ['bFill', 'Refill the buret so this trial fits.'];
+    if (f.T < 55 && E.plateSet(dialOf()) < 57) return [null, 'Heat setting ' + dialOf() + ' only gets the flask to about ' + holdsAbout(dialOf()) + ' °C. Turn the heat up (setting 4 or 5 holds 60–70 °C).'];
     if (f.T < 55) return [null, 'Heating… move the flask when it reads 55–65 °C (now ' + f.T.toFixed(0) + ' °C).'];
-    if (f.T > 70) return [null, 'Too hot (' + f.T.toFixed(0) + ' °C). Turn the hot plate off and let it cool to 65 °C.'];
+    if (f.T > 70) return [null, 'Too hot (' + f.T.toFixed(0) + ' °C). Turn the heat down (setting 4 holds about 60 °C) or turn the hot plate off, and let it cool to 65 °C.'];
     return ['bMove']; }
   if (c.loc !== 'buret') return f.T >= 55 ? ['bMove', 'Back under the buret to keep titrating.'] : [null, 'Reheating… (' + f.T.toFixed(0) + ' °C). Move it back at 55–65 °C.'];
   if (c.initial == null) return ['bRead', 'Read and record the initial buret volume.'];
@@ -611,6 +631,7 @@ function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret
   show('#bRinsePaper', !!f && !w.rinsed && !w.paperGone); show('#bWater', !!f && f.water < 24); show('#bAcid', !!f && f.acid < 5);
   show('#gPrep', !!f && ((!w.rinsed && !w.paperGone) || f.water < 24 || f.acid < 5));
   $('#bPlate').textContent = 'Hot plate: ' + (ctx().plateOn ? 'ON' : 'OFF'); $('#bPlate').classList.toggle('on', ctx().plateOn);
+  { const d = dialOf(); $('#dialV').textContent = d; if (+$('#dial').value !== d) $('#dial').value = d; $('#dialHint').textContent = '(holds the flask near ' + holdsAbout(d) + (d >= 8 ? ' °C: it will boil' : ' °C') + ')'; }
   show('#bMove', !!f && c.final == null); $('#bMove').textContent = c.loc === 'buret' ? 'Move flask to hot plate' : 'Move flask under buret';
   $('#noteFlask').textContent = f ? '' : 'Weigh your sample and pour it into the flask first (⚖️ Balance).';
   show('#bRinseBuret', !mid && !b.filled); show('#bFill', !mid && (!b.filled || b.r > 3)); show('#bRead', b.filled);
@@ -654,7 +675,7 @@ function tick(dt){
     const c = cur(), f = c.flask;
     if (streaming) deliver(E.STREAM * simDt, true);
     if (f) { f.onPlate = c.loc === 'plate';
-      const n = Math.max(1, Math.ceil(simDt / 0.05)); for (let i = 0; i < n; i++) E.step(f, simDt / n, ctx().plateOn);
+      const n = Math.max(1, Math.ceil(simDt / 0.05)); for (let i = 0; i < n; i++) E.step(f, simDt / n, heatNow());
       const lk = E.look(f); const colored = lk.pink > 0.14 || lk.brown > 0.12; c.pink = colored && lk.brown <= 0.12 ? c.pink + simDt : 0;
       if (lk.label !== lastLabel && c.loc === 'buret') { lastLabel = lk.label; colorNote(c, f, lk); }
       tempNotes(c, f); }
@@ -746,7 +767,7 @@ function draw(){ const c = cur(); if (!c) return; const b = ctx().buret, f = c.f
   // ---- hot plate
   const hot = ctx().plateOn;
   s += `<g>${hot ? `<ellipse cx="340" cy="318" rx="64" ry="14" fill="url(#gGlow)"/>` : ''}<rect x="282" y="318" width="116" height="18" rx="4" fill="#e5e7eb" stroke="#94a3b8"/><rect x="286" y="312" width="108" height="8" rx="2" fill="${hot ? '#fdba74' : 'url(#gPlate)'}" stroke="#94a3b8"/>
-    <circle cx="300" cy="327" r="5" fill="#475569"/><line x1="300" y1="327" x2="${hot ? 304 : 300}" y2="${hot ? 323 : 322}" stroke="#fff" stroke-width="1.5"/><circle cx="384" cy="327" r="3" fill="${hot ? '#ef4444' : '#94a3b8'}"/>${hot ? '<text x="366" y="330" font-size="6" fill="#b91c1c" font-weight="700">HOT</text>' : ''}</g>`;
+    <circle cx="300" cy="327" r="5.5" fill="#475569"/><line x1="300" y1="327" x2="300" y2="322.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" transform="rotate(${-135 + dialOf() * 27} 300 327)"/><text x="309" y="330" font-size="6" fill="#334155" font-weight="700">HEAT ${dialOf()}</text><circle cx="384" cy="327" r="3" fill="${hot ? '#ef4444' : '#94a3b8'}"/>${hot ? '<text x="352" y="330" font-size="6" fill="#b91c1c" font-weight="700">ON</text>' : ''}</g>`;
   // ---- ring stand, clamp, buret
   const bx = 505, top = 12, y0 = 24, y25 = 184, yv = v => y0 + (v / 25) * (y25 - y0);
   s += `<rect x="548" y="330" width="80" height="7" rx="2" fill="#475569"/><rect x="584" y="26" width="7" height="306" fill="url(#gMetal)"/>`;
