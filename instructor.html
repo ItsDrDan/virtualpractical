@@ -27,22 +27,23 @@ th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertic
 .code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:1px;background:#f5f3ff;padding:6px 12px;border-radius:10px;display:inline-block}
 .scroll{overflow-x:auto}
 .tabs{display:flex;gap:8px;margin-top:14px}.tab{flex:1;min-height:46px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;font-weight:700;cursor:pointer}.tab[aria-selected=true]{border-color:#7c3aed;background:#ede9fe}
-.hide{display:none!important}
+.hide{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ddd}}
 </style>
 </head>
-<body><div class="app">
+<body><main class="app">
 <div class="card"><h1>Exp 5i Virtual Practical: Instructor page</h1>
 <p class="muted small" style="margin:4px 0 0">Make a student's code, then grade the lab record they send back. Nothing leaves this browser. Student page: <a href="./">index.html</a>.</p></div>
 <div class="tabs no-print" role="tablist"><button class="tab" role="tab" data-t="make" aria-selected="true">1. Make a student code</button><button class="tab" role="tab" data-t="grade" aria-selected="false">2. Grade a lab record</button></div>
 
 <section id="make" class="card">
   <h2>Make a student code</h2>
-  <p class="small muted">The code holds the true KMnO₄ molarity of the student's "batch" and the true % Na₂C₂O₄ of their unknown, like a carboy letter and vial number in the real practical. The student types it on the lab page. Leave the values blank for realistic random ones.</p>
+  <p class="small muted">The code holds the true KMnO₄ molarity of the student's "batch" and the true % Na₂C₂O₄ of their unknown, like a carboy letter and vial number in the real practical. The student types it on the lab page. Leave the values blank for realistic random ones. A time limit (30–300 min) adds "-T" and the minutes to the end of the code; the student's clock starts when they open Part I, keeps running if they close the page, and closes the bench at zero. The limit is part of the check characters, so it cannot be deleted from the code.</p>
   <div class="row">
     <label>Student (your label only)<input id="mkName" placeholder="Last, First"></label>
     <label>KMnO₄ molarity (0.01960–0.02049)<input id="mkM" placeholder="random" inputmode="decimal" style="width:11em"></label>
     <label>Unknown % Na₂C₂O₄ (12.00–36.99)<input id="mkP" placeholder="random" inputmode="decimal" style="width:11em"></label>
+    <label>Time limit, minutes (optional)<input id="mkT" placeholder="none" inputmode="numeric" style="width:9em"></label>
     <button class="btn primary" id="mkGo">Make code</button>
   </div>
   <div id="mkOut" style="margin-top:12px"></div>
@@ -56,7 +57,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertic
   <div class="row no-print" style="margin-top:8px"><button class="btn primary" id="gGo">Grade</button><label class="btn" style="flex-direction:row;align-items:center">Open .txt file<input type="file" id="gFile" accept=".txt,text/plain" class="hide"></label><button class="btn" onclick="print()">Print</button></div>
   <div id="gOut"></div>
 </section>
-</div>
+</main>
 <script src="engine.js"></script>
 <script>
 (function(){
@@ -65,14 +66,15 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.quer
 // ---------------- make
 const LKEY = 'vp5i.instructor.codes';
 const list = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } };
-function showList(){ const L = list(); $('#mkList').innerHTML = L.length ? '<table><tr><th>Made</th><th>Student</th><th>Code</th><th>M (true)</th><th>% (true)</th><th></th></tr>' + L.map((x, i) => `<tr><td>${new Date(x.t).toLocaleDateString()}</td><td>${esc(x.name)}</td><td><b>${x.code}</b></td><td>${x.M.toFixed(5)}</td><td>${x.pct.toFixed(2)}</td><td><button class="btn" data-del="${i}" style="min-height:32px;padding:2px 10px">remove</button></td></tr>`).join('') + '</table>' : '<p class="muted small">None yet.</p>';
+function showList(){ const L = list(); $('#mkList').innerHTML = L.length ? '<table><tr><th>Made</th><th>Student</th><th>Code</th><th>M (true)</th><th>% (true)</th><th>Time limit</th><th><span class="sr">Remove</span></th></tr>' + L.map((x, i) => `<tr><td>${new Date(x.t).toLocaleDateString()}</td><td>${esc(x.name)}</td><td><b>${x.code}</b></td><td>${x.M.toFixed(5)}</td><td>${x.pct.toFixed(2)}</td><td>${x.mins ? x.mins + ' min' : 'none'}</td><td><button class="btn" data-del="${i}" style="min-height:32px;padding:2px 10px">remove</button></td></tr>`).join('') + '</table>' : '<p class="muted small">None yet.</p>';
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const L = list(); L.splice(+b.dataset.del, 1); localStorage.setItem(LKEY, JSON.stringify(L)); showList(); }); }
 $('#mkGo').onclick = () => { let M = $('#mkM').value.trim(), P = $('#mkP').value.trim();
   M = M ? +M : +(0.0199 + Math.floor(Math.random() * 41) * 0.00001).toFixed(5); // 0.01990-0.02030, like the real carboys
   P = P ? +P : +(14 + Math.random() * 18).toFixed(2);
-  let code; try { code = E.makeCode(M, P); } catch (e) { $('#mkOut').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; return; }
-  const r = E.readCode(code); const L = list(); L.unshift({t:Date.now(), name:$('#mkName').value.trim(), code, M:r.M, pct:r.pct}); localStorage.setItem(LKEY, JSON.stringify(L));
-  $('#mkOut').innerHTML = `<div>Give the student this code: <span class="code">${code}</span></div><p class="small">KMnO₄ ${r.M.toFixed(5)} M · unknown ${r.pct.toFixed(2)} % Na₂C₂O₄. You can always read these back from the code: paste any record in step 2, or retype the code here later.</p>`; showList(); };
+  const T = $('#mkT').value.trim();
+  let code; try { code = E.makeCode(M, P, undefined, T ? +T : 0); } catch (e) { $('#mkOut').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; return; }
+  const r = E.readCode(code); const L = list(); L.unshift({t:Date.now(), name:$('#mkName').value.trim(), code, M:r.M, pct:r.pct, mins:r.mins}); localStorage.setItem(LKEY, JSON.stringify(L));
+  $('#mkOut').innerHTML = `<div>Give the student this code: <span class="code">${code}</span></div><p class="small">KMnO₄ ${r.M.toFixed(5)} M · unknown ${r.pct.toFixed(2)} % Na₂C₂O₄ · ${r.mins ? 'time limit ' + r.mins + ' min' : 'no time limit'}. You can always read these back from the code: paste any record in step 2, or retype the code here later.</p>`; showList(); };
 showList();
 // ---------------- grade
 $('#gFile').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { $('#recIn').value = t; $('#gGo').click(); }); };
@@ -87,6 +89,10 @@ $('#gGo').onclick = () => { const u = E.unpackRecord($('#recIn').value); const o
   if (!rec.part1.locked) flags.push(['bad', 'Part I not submitted']); if (!rec.part2.locked) flags.push(['bad', 'Part II not submitted']);
   if (rec.moreUnknown) flags.push(['warn', 'Asked for more unknown ×' + rec.moreUnknown]);
   (rec.buretFlags || []).forEach(f => flags.push(['warn', f]));
+  if (rec.limitMin) { const used = rec.gradedMinutes; flags.push([rec.timeUp ? 'bad' : 'ok', 'Time limit ' + rec.limitMin + ' min: ' + (rec.gradedEndAt ? 'submitted after ' + used + ' min' : 'not finished; ' + used + ' min so far') + (rec.timeUp ? ' (time ran out' + (rec.gradedEndAt ? '; Results submitted after time was up' : '') + ')' : '')]); }
+  else if (rec.gradedMinutes != null) flags.push(['', 'No time limit; Parts I–II took ' + rec.gradedMinutes + ' min' + (rec.gradedEndAt ? '' : ' so far')]);
+  const eyeN = [...(rec.part1.trials || []), ...(rec.part2.trials || [])].reduce((n, t) => n + (t.flags || []).filter(f => /eye level/.test(f)).length, 0); if (eyeN) flags.push(['warn', eyeN + ' buret reading(s) not at eye level']);
+  if (rec.sentAt) flags.push(['ok', 'Sent to you ' + new Date(rec.sentAt).toLocaleString()]);
   if (/erased/.test(JSON.stringify(rec.log || []))) flags.push(['warn', 'Erased and restarted at least once on this device']);
   h += `<div class="row" style="gap:18px;align-items:flex-start"><div><div class="muted small">Virtual practical</div><div class="big">${g.raw.toFixed(1)} / 90</div><div class="small">= ${g.scaled60} / 60 toward the make-up</div></div>
     <div><div class="muted small">Part I</div><div class="big">${g.p1.score.toFixed(1)} / 45</div></div><div><div class="muted small">Part II</div><div class="big">${g.p2.score.toFixed(1)} / 45</div></div>
@@ -101,14 +107,14 @@ $('#gGo').onclick = () => { const u = E.unpackRecord($('#recIn').value); const o
       (t.corrections || []).forEach(c => notes.push('corrected ' + c.field + ' ' + c.old + '→' + c.new));
       h += `<tr><td>${t.n}</td><td>${t.status}${t.reason ? ': ' + esc(t.reason) : ''}</td><td>${t.massTxt ?? '—'} / ${t.balance != null ? t.balance.toFixed(4) : '—'}${t.mass != null && t.balance != null && Math.abs(t.mass - t.balance) > 0.00005 ? ' <span class="tag bad">mismatch</span>' : ''}</td><td>${rd(t.initial, t.trueInitial)}</td><td>${rd(t.final, t.trueFinal)}</td><td>${over == null ? '—' : (over >= 0 ? '+' : '') + over.toFixed(3) + ' (' + esc(t.endLook || '') + ')'}</td><td class="small">${notes.map(esc).join('; ') || '—'}</td><td>${(P.results && (P.results.used || []).includes(i)) ? '✓' : ''}</td></tr>`; });
     h += '</table></div>';
-    h += `<table style="margin-top:6px"><tr><th>Rubric item</th><th>Points</th><th>Earned</th><th>Detail</th></tr>` + G.items.map(it => `<tr><td>${esc(it.label)}</td><td>${+it.pts.toFixed(2)}</td><td class="${it.earned >= it.pts - 1e-6 ? 'ok' : it.earned > 0 ? '' : 'bad'}">${+it.earned.toFixed(2)}</td><td class="small">${esc(it.detail)}</td></tr>`).join('') + `<tr><th>Total</th><th>45</th><th>${G.score.toFixed(2)}</th><th></th></tr></table>`;
+    h += `<table style="margin-top:6px"><tr><th>Rubric item</th><th>Points</th><th>Earned</th><th>Detail</th></tr>` + G.items.map(it => `<tr><td>${esc(it.label)}</td><td>${+it.pts.toFixed(2)}</td><td class="${it.earned >= it.pts - 1e-6 ? 'ok' : it.earned > 0 ? '' : 'bad'}">${+it.earned.toFixed(2)}</td><td class="small">${esc(it.detail)}</td></tr>`).join('') + `<tr><th>Total</th><th>45</th><th>${G.score.toFixed(2)}</th><td></td></tr></table>`;
     if (G.notes.length) h += '<p class="small">' + G.notes.map(esc).join('<br>') + '</p>';
   });
   // post values
   const r1 = rec.part1.results || {}, r2 = rec.part2.results || {}, p = rec.post || {};
   const want = {err1: Math.abs(r1.finalAvg - truth.M) / truth.M * 100, rsd1: r1.finalSd / r1.finalAvg * 100, abs2: Math.abs(r2.finalAvg - truth.pct), err2: Math.abs(r2.finalAvg - truth.pct) / truth.pct * 100, rsd2: r2.finalSd / r2.finalAvg * 100};
   const lab = {err1:'Part I % error', rsd1:'Part I %RSD', abs2:'Part II absolute error', err2:'Part II % error', rsd2:'Part II %RSD'};
-  h += `<h3>Accuracy and precision the student calculated (for the post-lab report grade)</h3><table><tr><th>Value</th><th>Student</th><th>From their final numbers</th><th></th></tr>` + Object.keys(want).map(k => { const ok = typeof p[k] === 'number' && isFinite(want[k]) && Math.abs(p[k] - want[k]) <= Math.max(0.02 * Math.abs(want[k]), 0.006); return `<tr><td>${lab[k]}</td><td>${p[k] ?? '—'}</td><td>${isFinite(want[k]) ? want[k].toFixed(2) : '—'}</td><td class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</td></tr>`; }).join('') + '</table>';
+  h += `<h3>Accuracy and precision the student calculated (for the post-lab report grade)</h3><table><tr><th>Value</th><th>Student</th><th>From their final numbers</th><th>Check</th></tr>` + Object.keys(want).map(k => { const ok = typeof p[k] === 'number' && isFinite(want[k]) && Math.abs(p[k] - want[k]) <= Math.max(0.02 * Math.abs(want[k]), 0.006); return `<tr><td>${lab[k]}</td><td>${p[k] ?? '—'}</td><td>${isFinite(want[k]) ? want[k].toFixed(2) : '—'}</td><td class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</td></tr>`; }).join('') + '</table>';
   h += `<h3>Make-up total</h3><div class="row"><label>Pre-lab formal report (/15)<input id="tPre" inputmode="decimal" style="width:7em"></label><label>Post-lab report (/25)<input id="tPost" inputmode="decimal" style="width:7em"></label><div><div class="muted small">Total</div><div class="big" id="tTot">—</div></div></div>`;
   h += `<details style="margin-top:12px"><summary class="small muted">Activity log (${(rec.log || []).length} lines)</summary><pre class="small" style="white-space:pre-wrap">${esc((rec.log || []).map(([t, m]) => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + '  ' + m).join('\n'))}</pre></details>`;
   out.innerHTML = h;

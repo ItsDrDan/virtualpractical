@@ -19,27 +19,31 @@
   const MULINV = invmod(MUL);
   function enc(n, len) { let s = ''; for (let i = 0; i < len; i++) { s = B32[n & 31] + s; n = Math.floor(n / 32); } return s; }
   function dec(s) { let n = 0; for (const ch of s) { const i = B32.indexOf(ch); if (i < 0) return NaN; n = n * 32 + i; } return n; }
-  function makeCode(M, pct, salt) {
+  // Optional time limit: "-T120" after the code (minutes, 30-300). It is part of the check characters, so it cannot be removed.
+  const chkOf = (body, mins) => enc(fnv('5i:' + body + (mins ? ':t' + mins : '')) % 1024, 2);
+  function makeCode(M, pct, salt, mins) {
     const k = Math.round((M - 0.01960) / 0.00001), j = Math.round((pct - 12) * 100);
     if (!(k >= 0 && k < 90 && j >= 0 && j < 2500)) throw new Error('Values out of range: M 0.01960-0.02049, % 12.00-36.99');
     if (salt == null) salt = Math.floor(Math.random() * 128);
     const N = ((k * 2500 + j) * 128 + (salt & 127)); // < 2^25
     const P = (mulmod(N, MUL) ^ 0x15A5A5A) & MASK;
-    const body = enc(P, 5), chk = enc(fnv('5i:' + body) % 1024, 2);
-    return '5I-' + body + '-' + chk;
+    mins = mins ? Math.round(+mins) : 0; if (mins && !(mins >= 30 && mins <= 300)) throw new Error('Time limit must be 30-300 minutes (or blank for none)');
+    const body = enc(P, 5);
+    return '5I-' + body + '-' + chkOf(body, mins) + (mins ? '-T' + mins : '');
   }
   function readCode(code) {
     let c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
     if (c === 'PRACTICE') return { practice: true, M: 0.02, pct: 20 };
-    if (!/^5I[0-9A-Z]{7}$/.test(c)) return null;
-    c = '5I' + c.slice(2).replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (!/^5I[0-9A-Z]{7}(T\d{2,3})?$/.test(c)) return null;
+    const tm = c.slice(9), mins = tm ? +tm.slice(1) : 0;
+    c = '5I' + c.slice(2, 9).replace(/O/g, '0').replace(/[IL]/g, '1');
     const body = c.slice(2, 7), chk = c.slice(7);
-    if (enc(fnv('5i:' + body) % 1024, 2) !== chk) return null;
+    if (chkOf(body, mins) !== chk) return null;
     const P = dec(body); if (!(P >= 0)) return null;
     const N = mulmod((P ^ 0x15A5A5A) & MASK, MULINV);
     const n = Math.floor(N / 128), k = Math.floor(n / 2500), j = n % 2500;
     if (k >= 90) return null;
-    return { M: +(0.01960 + k * 0.00001).toFixed(5), pct: +(12 + j / 100).toFixed(2), code: '5I-' + body + '-' + chk };
+    return { M: +(0.01960 + k * 0.00001).toFixed(5), pct: +(12 + j / 100).toFixed(2), mins, code: '5I-' + body + '-' + chk + (mins ? '-T' + mins : '') };
   }
   function normCode(code) { const r = readCode(code); return r && r.code; }
 
@@ -54,7 +58,8 @@
   function volL(f) { return Math.max(0.005, (f.water + f.acid + f.added) / 1000); }
   function step(f, dt, plateOn) {
     // temperature
-    if (f.onPlate && plateOn) f.T = Math.min(99.5, f.T + (112 - f.T) * 0.022 * dt); // water boils at about 100 °C else f.T -= (f.T - 22) * 0.0021 * dt;
+    if (f.onPlate && plateOn) f.T = Math.min(99.5, f.T + (112 - f.T) * 0.022 * dt); // water boils at about 100 °C
+    else f.T -= (f.T - 22) * 0.0021 * dt;
     if (f.T > f.maxT) f.maxT = f.T;
     if (f.titrStarted && f.E > 0 && f.T < f.minTitrT) f.minTitrT = f.T;
     const A = Math.exp((f.T - 60) / 11), acid = f.acid >= 4;
