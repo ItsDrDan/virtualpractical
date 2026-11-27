@@ -40,7 +40,7 @@ input.num{width:9.5em}
 .lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .lab .bench{order:1} .lab .panel{order:2}
 @media (max-width:860px){.lab{grid-template-columns:1fr}.lab .panel{order:1}.lab .bench{order:2}.hero .logo{width:64px;height:64px}}
-@media (max-width:860px){.stn .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.stn .row .btn{width:100%;padding:8px 8px;font-size:15px;min-height:46px}.stn .row label.f{grid-column:1/-1}.stn .row label.f input{width:100%}.g{padding:4px 6px}.g b{font-size:16px}.tab{font-size:15px;padding:4px}.panel.card{padding:12px}.obs{margin:8px 0;font-size:15px}}
+@media (max-width:860px){.stn .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.stn .row.pad{grid-template-columns:1.3fr 1fr 1fr}.stn .row .btn{width:100%;padding:8px 8px;font-size:15px;min-height:46px}.stn .row label.f{grid-column:1/-1}.stn .row label.f input{width:100%}.g{padding:4px 6px}.g b{font-size:16px}.tab{font-size:15px;padding:4px}.panel.card{padding:12px}.obs{margin:8px 0;font-size:15px}}
 .bench svg{width:100%;height:auto;display:block;border-radius:18px;background:linear-gradient(180deg,#f8fafc,#eef2f7)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tab{flex:1 1 0;min-height:46px;border-radius:14px;border:2px solid #e5e7eb;background:#fff;font-weight:700;cursor:pointer;color:var(--ink);padding:6px 8px}
@@ -75,6 +75,19 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .hide{display:none!important}
 .recbox{width:100%;min-height:120px;font:13px/1.35 ui-monospace,Menlo,monospace;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px;word-break:break-all}
 .pill{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:#ede9fe;color:#4c1d95}
+.stn .btn,#bNext{background:#fff;border:1.5px solid #dbe2ea;color:#334155;box-shadow:none;font-weight:600}
+.stn .btn:hover{border-color:#a5b4fc}
+.btn.next,.stn .btn.next,#bNext.next{background:linear-gradient(180deg,#4f8df7,#2f6fe0);border-color:#2f6fe0;color:#fff;font-weight:700;box-shadow:0 3px 0 #1f4fb0,0 0 0 4px rgba(79,141,247,.18)}
+.stn .btn.on{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+.grp{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:10px 2px 0}
+.pad .btn{flex:1 1 0}
+.nextbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eff6ff;border-radius:12px;padding:8px 12px;margin:4px 0 6px;font-size:15px;color:#1e3a8a;min-height:44px}
+.nextbar b{font-weight:800}.nextbar .go{min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px;border:1.5px solid #93c5fd;background:#fff;color:#1d4ed8;font-weight:700;cursor:pointer}
+.stnnote{font-size:14px;color:#64748b;margin:8px 2px}.stnnote:empty{display:none}
+.btn.chip{min-height:40px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:none}
+.btn.ghost{background:transparent;color:#9f1239;border:1.5px solid #fecdd3}
+.foot{justify-content:space-between}
+.tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f6fe0;margin-left:6px;vertical-align:middle}
 #bStream{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}.hero,.modes,.no-print,details.how{display:none!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.print-only{display:block!important}}
@@ -150,26 +163,35 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
           <div class="g"><small>Flask color</small><b style="font-size:15px;display:flex;gap:6px;align-items:center;justify-content:center"><span id="gSw" style="width:18px;height:18px;border-radius:50%;border:1px solid #cbd5e1;flex:0 0 auto;background:#fff"></span><span id="gC">—</span></b></div>
           <div class="g"><small>Color lasted</small><b id="gP">—</b></div>
         </div>
+        <div class="nextbar" id="nextBar" aria-live="polite"></div>
         <div id="stn-balance" class="stn">
+          <div class="grp">Weigh paper</div>
           <div class="row"><button class="btn" id="bPaper">Place weigh paper</button><button class="btn" id="bTare">Tare (zero)</button></div>
-          <div class="row"><button class="btn lav" id="bScoop">Scoop solid</button><button class="btn" id="bTap">Tap in a little</button><button class="btn" id="bLess">Take a little out</button></div>
-          <div class="row"><label class="f">Mass in notebook (g)<input id="inMass" class="num" inputmode="decimal" placeholder="0.0000"></label><button class="btn primary" id="bRecMass">Record mass</button></div>
-          <div class="row"><button class="btn green" id="bTransfer">Pour solid into flask</button></div>
+          <div class="grp" id="gAmt">Amount of solid</div>
+          <div class="row"><button class="btn" id="bScoop">Scoop solid</button><button class="btn" id="bTap">Tap in a little</button><button class="btn" id="bLess">Take a little out</button></div>
+          <div class="row" id="rowMass"><label class="f">Mass in notebook (g)<input id="inMass" class="num" inputmode="decimal" placeholder="0.0000"></label><button class="btn" id="bRecMass">Record mass</button></div>
+          <div class="row"><button class="btn" id="bTransfer">Pour solid into flask</button></div>
+          <p class="stnnote" id="noteBal"></p>
           <p class="small muted" id="supply"></p>
         </div>
         <div id="stn-flask" class="stn">
-          <div class="row"><button class="btn" id="bRinsePaper">Rinse weigh paper into flask</button></div>
-          <div class="row"><button class="btn" id="bWater">Add DI water (to ~25 mL)</button><button class="btn" id="bAcid">Add 5 mL 6.0 M H₂SO₄</button></div>
-          <div class="row"><button class="btn red" id="bPlate">Hot plate: OFF</button><button class="btn" id="bMove">Move flask under buret</button></div>
+          <div class="grp" id="gPrep">Prepare the flask</div>
+          <div class="row"><button class="btn" id="bRinsePaper">Rinse weigh paper into flask</button><button class="btn" id="bWater">Add DI water (to ~25 mL)</button><button class="btn" id="bAcid">Add 5 mL 6.0 M H₂SO₄</button></div>
+          <div class="grp">Heat</div>
+          <div class="row"><button class="btn" id="bPlate">Hot plate: OFF</button><button class="btn" id="bMove">Move flask under buret</button></div>
+          <p class="stnnote" id="noteFlask"></p>
         </div>
         <div id="stn-buret" class="stn">
-          <div class="row" id="buretPrep"><button class="btn" id="bRinseBuret">Rinse buret with KMnO₄</button><button class="btn" id="bFill">Fill buret</button></div>
-          <div class="row"><button class="btn lav" id="bRead">🔍 Read buret</button></div>
-          <div class="row"><button class="btn primary" id="bStream">Hold: open stopcock</button><button class="btn" id="bDrop">Add 1 drop</button><button class="btn" id="bHalf">Add ½ drop</button></div>
+          <div class="grp">Buret</div>
+          <div class="row"><button class="btn" id="bRinseBuret">Rinse buret with KMnO₄</button><button class="btn" id="bFill">Fill buret</button><button class="btn" id="bRead">🔍 Read buret</button></div>
+          <div class="grp" id="gCock">Stopcock</div>
+          <div class="row pad"><button class="btn" id="bStream">Hold: open stopcock</button><button class="btn" id="bDrop">Add 1 drop</button><button class="btn" id="bHalf">Add ½ drop</button></div>
           <div class="row"><button class="btn" id="bWatch">⏩ Watch 30 s</button><button class="btn" id="bBackPlate">Back to hot plate</button></div>
+          <p class="stnnote" id="noteBur"></p>
         </div>
+        <div class="row"><button class="btn hide" id="bNext">Finish trial → waste</button></div>
         <div class="obs" id="obs" role="status" aria-live="polite">Start at the ⚖️ Balance: weigh your first sample.</div>
-        <div class="row"><button class="btn hint" id="bHint">💡 Hint</button><button class="btn green hide" id="bNext">Finish trial → waste</button><button class="btn red" id="bDiscard">Discard this trial</button></div>
+        <div class="row foot"><button class="btn chip hint" id="bHint">💡 Hint</button><button class="btn chip ghost" id="bDiscard">Discard this trial</button></div>
       </div>
     </div>
     <div class="card">
@@ -487,8 +509,8 @@ function renderNotebook(){ const list = trialList(), k = kind(), pn = partNo();
   $('#nbTitle').textContent = isPractice() ? 'Practice notebook (' + (k === 'std' ? 'pure Na₂C₂O₄' : 'unknown') + ')' : pn === 1 ? 'Table 1. Standardization of the Permanganate Solution' : 'Table 2. Analysis of an Oxalate Unknown';
   let h = '<thead><tr><th>Trial</th><th>Mass (g)</th><th>Initial (mL)</th><th>Final (mL)</th><th>Notes</th><th class="no-print"></th></tr></thead><tbody>';
   const cell = (t, fld) => { const cs = (t.corrections || []).filter(x => x.field === fld).map(x => `<span class="strike">${x.old}</span>`).join(''); const v = fld === 'mass' ? t.massTxt : t[fld]; return cs + (v == null ? '—' : v); };
-  list.forEach((t, i) => { const tags = (t.status === 'discarded' ? `<span class="tag bad">discarded: ${t.reason}</span>` : '<span class="tag ok">done</span>') + (isPractice() ? t.flags.map(f => `<span class="tag">${f}</span>`).join('') : '');
-    h += `<tr${t.status === 'discarded' ? ' style="opacity:.6"' : ''}><td>${t.n}</td><td>${cell(t,'mass')}</td><td>${cell(t,'initial')}</td><td>${cell(t,'final')}</td><td>${tags}</td><td class="no-print">${t.status === 'done' && !(pn && S.parts[pn].locked) ? `<button class="btn" style="min-height:36px;padding:4px 10px" data-fix="${i}">Correct</button>` : ''}</td></tr>`; });
+  list.forEach((t, i) => { const tags = (t.status === 'discarded' ? `<span class="tag bad">discarded: ${t.reason}</span>` : '<span class="tag ok">done</span>') + (isPractice() ? t.flags.map(f => `<span class="tag">${f.replace('MnO2', 'MnO₂')}</span>`).join('') : '');
+    h += `<tr${t.status === 'discarded' ? ' style="opacity:.6"' : ''}><td>${t.n}</td><td>${cell(t,'mass')}</td><td>${cell(t,'initial')}</td><td>${cell(t,'final')}</td><td>${tags}</td><td class="no-print">${t.status === 'done' && !(pn && S.parts[pn].locked) ? `<button class="btn chip" style="background:#fff;border:1.5px solid #dbe2ea;color:#334155" data-fix="${i}">Correct</button>` : ''}</td></tr>`; });
   const c = cur(); if (c && (c.w.rec != null || c.initial != null)) h += `<tr><td>${c.n}<br><span class="small muted">in progress</span></td><td>${c.w.rec ?? '—'}</td><td>${c.initial ?? '—'}</td><td>${c.final ?? '—'}</td><td></td><td></td></tr>`;
   h += '</tbody>'; $('#nb').innerHTML = h;
   $('#nbNote').textContent = (isPractice() ? '' : 'Good trials: ' + goodCount() + ' (need 4 or more). ') + (k === 'unk' && !isPractice() ? 'Unknown left in vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g.' : '');
@@ -500,25 +522,72 @@ function fixEntry(t){ openDlg(`<h3 style="margin-top:0">Correct an entry (single
     t.corrections.push({field:fld, old, new:v, at:Math.round(S.seconds)}); if (fld === 'mass') { t.mass = +v; t.massTxt = v; } else t[fld] = +v; log('correction ' + fld + ' ' + old + '→' + v); save(); closeDlg(); renderNotebook(); }; }
 
 // ------------------------------------------------------------------ buttons state + steps
+const NEXT_TEXT = {bPaper:'Place a weigh paper on the balance.', bTare:'Tare the balance with the paper on it.', bScoop:'Scoop in your solid.', bTap:'Tap in a little more solid.', bLess:'Take a little solid out.',
+  bRecMass:'Type the balance reading in your notebook and record it.', bTransfer:'Pour the solid into the flask.', bRinsePaper:'Rinse the weigh paper into the flask.', bWater:'Add the DI water.', bAcid:'Add the sulfuric acid.',
+  bPlate:'Turn on the hot plate.', bRinseBuret:'While it heats: rinse the buret with KMnO₄.', bFill:'Fill the buret.', bStream:'', bMove:'Move the flask under the buret.', bRead:'', bDrop:'', bBackPlate:'Too cool: reheat on the hot plate.', bWatch:'', bNext:'Finish the trial and empty the flask into the waste.'};
+const STATION_OF = {bPaper:'balance', bTare:'balance', bScoop:'balance', bTap:'balance', bLess:'balance', bRecMass:'balance', bTransfer:'balance', bRinsePaper:'flask', bWater:'flask', bAcid:'flask', bPlate:'flask', bMove:'flask',
+  bRinseBuret:'buret', bFill:'buret', bRead:'buret', bStream:'buret', bDrop:'buret', bHalf:'buret', bWatch:'buret', bBackPlate:'buret'};
+function nextStep(){ const c = cur(), b = ctx().buret, w = c.w, f = c.flask, k = kind(), lo = k === 'std' ? 0.10 : 0.31, hi = k === 'std' ? 0.14 : 0.49;
+  if (c.final != null) return ['bNext'];
+  if (!w.transferred) {
+    if (!w.paper) return ['bPaper']; if (w.tare === 0 && !w.solid) return ['bTare'];
+    if (w.rec == null) { if (w.solid < lo * 0.75) return ['bScoop']; if (w.solid < lo) return ['bTap']; if (w.solid > hi) return ['bLess']; return ['bRecMass']; }
+    return ['bTransfer']; }
+  if (!w.rinsed && !w.paperGone) return ['bRinsePaper']; if (f.water < 24) return ['bWater']; if (f.acid < 5) return ['bAcid'];
+  if (c.loc !== 'buret' && c.initial == null) {
+    if (!ctx().plateOn && f.T < 55) return ['bPlate'];
+    if (!b.filled) return [b.rinsed ? 'bFill' : 'bRinseBuret'];
+    if (b.bubble) return ['bStream', 'Flush the air bubble: hold the stopcock open over the waste beaker for a moment.'];
+    if (b.r > 7) return ['bFill', 'Refill the buret so this trial fits.'];
+    if (f.T < 55) return [null, 'Heating… move the flask when it reads 55–65 °C (now ' + f.T.toFixed(0) + ' °C).'];
+    if (f.T > 70) return [null, 'Too hot (' + f.T.toFixed(0) + ' °C). Turn the hot plate off and let it cool to 65 °C.'];
+    return ['bMove']; }
+  if (c.loc !== 'buret') return f.T >= 55 ? ['bMove', 'Back under the buret to keep titrating.'] : [null, 'Reheating… (' + f.T.toFixed(0) + ' °C). Move it back at 55–65 °C.'];
+  if (c.initial == null) return ['bRead', 'Read and record the initial buret volume.'];
+  if (f.T < 50 && f.E > 0) return ['bBackPlate'];
+  if (!isPractice()) return [null, 'Titrate to the first light pink that lasts 30 s, then read the final volume.'];
+  const lk = E.look(f);
+  if (f.E <= 1e-12 && lk.pink > 0.14) return c.pink >= 30 ? ['bRead', 'The pink lasted 30 s: read the final volume.'] : ['bWatch', 'Pink! Watch 30 s to see if it lasts.'];
+  if (lk.pink > 0.14) return [null, c.delivered < 0.8 ? 'Wait for the first addition to turn colorless. It is slow at first.' : 'Swirling… wait for the color to fade before adding more.'];
+  if (c.delivered < 0.4) return ['bStream', 'Add about 0.5 mL, then wait for it to turn colorless.'];
+  if (f.E / f.E0 < 0.08) return ['bDrop', 'Close to the endpoint: add one drop at a time.'];
+  return ['bStream', 'Add titrant with swirling. Slow down when the purple fades slowly.'];
+}
 function updateButtons(){ const c = cur(); if (!c) return; const b = ctx().buret, w = c.w, f = c.flask;
-  const set = (id, on) => { const el = $(id); if (el) el.disabled = !on; };
-  set('#bPaper', !w.paper && !w.transferred); set('#bTare', w.paper && !w.transferred); set('#bScoop', !w.transferred); set('#bTap', !w.transferred); set('#bLess', w.solid > 0 && !w.transferred);
-  set('#bRecMass', w.solid > 0 && !w.transferred); set('#bTransfer', w.solid > 0 && !w.transferred);
-  set('#bRinsePaper', !!f && !w.rinsed && !w.paperGone); set('#bWater', !!f && f.water < 24); set('#bAcid', !!f && f.acid < 5);
-  $('#bPlate').textContent = 'Hot plate: ' + (ctx().plateOn ? 'ON' : 'OFF'); $('#bPlate').className = 'btn ' + (ctx().plateOn ? 'red' : '');
-  set('#bMove', !!f && c.final == null); $('#bMove').textContent = c.loc === 'buret' ? 'Move flask to hot plate' : 'Move flask under buret';
-  const mid = c.initial != null && c.final == null;
-  set('#bRinseBuret', !mid); set('#bFill', !mid);
-  set('#bRead', b.filled);
-  const titr = b.filled && c.final == null && (c.loc === 'buret' ? !!f : true);
-  set('#bStream', titr); set('#bDrop', titr); set('#bHalf', titr); set('#bWatch', !!f && ff <= 0); set('#bBackPlate', c.loc === 'buret' && c.final == null);
-  $('#bStream').textContent = streaming ? 'Release to close' : (c.loc === 'buret' && f ? 'Hold: open stopcock' : 'Hold: flush tip into waste');
-  $('#bNext').classList.toggle('hide', c.final == null);
-  $('#bDiscard').disabled = !(w.solid > 0);
+  const show = (id, on) => { const el = $(id); if (el) { el.classList.toggle('hide', !on); el.disabled = false; } };
+  const mid = c.initial != null && c.final == null, under = !!f && c.loc === 'buret';
+  show('#bPaper', !w.paper && !w.transferred); show('#bTare', w.paper && !w.transferred);
+  show('#bScoop', w.paper && !w.transferred); show('#bTap', w.paper && !w.transferred && w.solid > 0); show('#bLess', w.solid > 0 && !w.transferred);
+  show('#gAmt', w.paper && !w.transferred); show('#rowMass', w.solid > 0 && !w.transferred); show('#bTransfer', w.rec != null && !w.transferred);
+  $('#noteBal').textContent = w.transferred ? 'This sample is in the flask. Your next trial starts here.' : '';
+  show('#bRinsePaper', !!f && !w.rinsed && !w.paperGone); show('#bWater', !!f && f.water < 24); show('#bAcid', !!f && f.acid < 5);
+  show('#gPrep', !!f && ((!w.rinsed && !w.paperGone) || f.water < 24 || f.acid < 5));
+  $('#bPlate').textContent = 'Hot plate: ' + (ctx().plateOn ? 'ON' : 'OFF'); $('#bPlate').classList.toggle('on', ctx().plateOn);
+  show('#bMove', !!f && c.final == null); $('#bMove').textContent = c.loc === 'buret' ? 'Move flask to hot plate' : 'Move flask under buret';
+  $('#noteFlask').textContent = f ? '' : 'Weigh your sample and pour it into the flask first (⚖️ Balance).';
+  show('#bRinseBuret', !mid && !b.filled); show('#bFill', !mid && (!b.filled || b.r > 3)); show('#bRead', b.filled);
+  const cock = b.filled && c.final == null && (!mid || under);
+  show('#gCock', cock); show('#bStream', cock); show('#bDrop', cock && under); show('#bHalf', cock && under);
+  show('#bWatch', under && c.initial != null && c.final == null && ff <= 0); show('#bBackPlate', under && c.final == null);
+  $('#bStream').textContent = streaming ? 'Release to close' : (under ? 'Hold: open stopcock' : 'Hold: flush tip into waste');
+  $('#noteBur').textContent = b.filled && mid && !under ? 'Your flask is on the hot plate. Move it back under the buret to keep titrating.' : '';
+  show('#bNext', c.final != null);
+  $('#bDiscard').classList.toggle('hide', !(w.solid > 0));
   $('#trialLbl').textContent = 'Trial ' + c.n;
+  // next-step highlight
+  const ns0 = nextStep(), nid = ns0[0], txt = ns0[1];
+  $$('.btn.next').forEach(x => x.classList.remove('next'));
+  if (nid && !streaming) { const el = $('#' + nid); if (el && !el.classList.contains('hide')) el.classList.add('next'); }
+  const ns = nid && STATION_OF[nid];
+  $$('.tab').forEach(t => { let d = t.querySelector('.dot'); const want = ns === t.dataset.stn && ns !== station; if (want && !d) { d = document.createElement('span'); d.className = 'dot'; d.setAttribute('aria-hidden', 'true'); t.append(d); } else if (!want && d) d.remove(); });
+  const msg = txt || (nid ? NEXT_TEXT[nid] : '') || '';
+  const nb = $('#nextBar'); const label = {balance:'⚖️ Balance', flask:'🔥 Flask', buret:'🧪 Buret'}[ns];
+  const html = msg ? '<span><b>Next:</b> ' + msg + '</span>' + (ns && ns !== station ? '<button class="go" data-go="' + ns + '">Go to ' + label + '</button>' : '') : '';
+  if (nb.dataset.h !== html) { nb.dataset.h = html; nb.innerHTML = html; nb.classList.toggle('hide', !html); const g = nb.querySelector('[data-go]'); if (g) g.onclick = () => setStation(g.dataset.go); }
   // steps
   const st = [['Weigh', w.rec != null], ['Into flask', w.transferred], ['Water + acid', !!f && f.water >= 24 && f.acid >= 5], ['Heat 55–65 °C', !!f && (f.maxT >= 55)], ['Buret ready', b.filled && !b.bubble || c.initial != null], ['Initial reading', c.initial != null], ['Titrate to pink', !!f && f.E <= 1e-12 && c.delivered > 0], ['Final reading', c.final != null]];
-  let nowSet = false; $('#steps').innerHTML = st.map(([t, d]) => { let cls = d ? 'done' : ''; if (!d && !nowSet) { cls = 'now'; nowSet = true; } return `<li class="${cls}">${d ? '✓ ' : ''}${t}</li>`; }).join('');
+  let nowSet = false; const sh = st.map(([t, d]) => { let cls = d ? 'done' : ''; if (!d && !nowSet) { cls = 'now'; nowSet = true; } return '<li class="' + cls + '">' + (d ? '✓ ' : '') + t + '</li>'; }).join('');
+  if ($('#steps').dataset.h !== sh) { $('#steps').dataset.h = sh; $('#steps').innerHTML = sh; }
   $('#supply').textContent = kind() === 'unk' ? (isPractice() ? 'Practice unknown.' : 'Unknown left in your vial: about ' + Math.max(0, S.unknownLeft).toFixed(2) + ' g (enough for about 7 trials).') : 'Pure anhydrous Na₂C₂O₄ (primary standard).';
 }
 function act(){ save(); updateButtons(); renderNotebook(); draw(); gauges(); }
