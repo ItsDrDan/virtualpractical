@@ -32,8 +32,13 @@ details.how ul{margin:4px 0 6px;padding-left:20px}
 #idBox{border-radius:14px}#idBox.pop{animation:idpop .9s ease}@keyframes idpop{0%{box-shadow:0 0 0 0 rgba(245,158,11,.7)}100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 3px}
+.scib{min-height:38px;min-width:46px;padding:2px 9px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:inherit}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:15px;font-weight:700;color:#1f3a52;flex:1 1 130px}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:#64748b;font-weight:600;font-size:12px}
 input[type=text],input[type=number],input[type=email],input:not([type]),select{min-height:44px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
 input.num{width:9.5em}
+@media (max-width:600px){table.nb input.num{width:5.3em;font-size:16px}table.nb th,table.nb td{padding:6px 3px}table.nb .sci{gap:3px}table.nb .scib{min-width:36px;min-height:38px;padding:2px 5px;font-size:14px}table.nb .sciprev{flex-basis:100%}}
 .btn{min-height:46px;border:0;border-radius:14px;padding:10px 16px;font-weight:700;cursor:pointer;background:#eef2ff;color:#1e3a8a;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .btn.primary{background:linear-gradient(180deg,#4f8df7,#2f6fe0);color:#fff;box-shadow:0 4px 0 #1f4fb0}
 .btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #1f4fb0}
@@ -921,19 +926,20 @@ function renderPart(pn){ const box = $('#res' + pn), list = partTrials(pn), P = 
   const unit = pn === 1 ? 'M' : '%', what = pn === 1 ? 'Molarity of KMnO₄ (M)' : '% Na₂C₂O₄';
   let h = `<h3 style="margin:0 0 4px">${pn === 1 ? 'Part I: Standardization of KMnO₄' : 'Part II: % Na₂C₂O₄ in the unknown'}${locked ? ' <span class="tag ok">submitted</span>' : ''}</h3>`;
   if (!good.length) { box.innerHTML = h + '<p class="muted">No finished trials yet.</p>'; return; }
-  if (pn === 2) h += `<div class="row"><label class="f">Molarity of KMnO₄ you are using (your Part I final average, M)<input data-k="molarityUsed" class="num" value="${P.molarityUsed ?? ''}" ${locked ? 'disabled' : ''}></label></div>`;
+  if (pn === 2) h += `<div class="row"><label class="f">Molarity of KMnO₄ you are using (your Part I final average, M)<input data-k="molarityUsed" class="num" data-sci="1" inputmode="decimal" value="${P.molarityUsed ?? ''}" ${locked ? 'disabled' : ''}></label></div>`;
   h += `<div class="scroll"><table class="nb"><thead><tr><th>Use?</th><th>Trial</th><th>Mass (g)</th><th>Net volume (mL)</th><th>${what}</th></tr></thead><tbody>`;
   good.forEach(([t, i]) => { const r = P.trials[i] || {}; h += `<tr><td><input type="checkbox" data-use="${i}" ${P.used.includes(i) ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Use trial ${t.n}" style="width:22px;height:22px"></td><td>${t.n}</td><td>${t.massTxt}</td>
     <td><input class="num" data-t="${i}" data-f="vol" value="${r.vol ?? ''}" ${locked ? 'disabled' : ''} aria-label="Trial ${t.n} net volume"><div class="fb" id="fb${pn}-${i}-vol"></div></td>
-    <td><input class="num" data-t="${i}" data-f="result" value="${r.result ?? ''}" ${locked ? 'disabled' : ''} aria-label="Trial ${t.n} ${what}"><div class="fb" id="fb${pn}-${i}-result"></div></td></tr>`; });
+    <td><input class="num" data-t="${i}" data-f="result" ${pn === 1 ? 'data-sci="1" inputmode="decimal"' : ''} value="${r.result ?? ''}" ${locked ? 'disabled' : ''} aria-label="Trial ${t.n} ${what}"><div class="fb" id="fb${pn}-${i}-result"></div></td></tr>`; });
   h += '</tbody></table></div><div class="res-grid" style="margin-top:8px">';
-  RES_FIELDS.forEach(([k, lab]) => { h += `<label class="f">${lab}${k === 'gcrit' || k === 'gexp' ? '' : ' (' + unit + ')'}<input class="num" data-k="${k}" value="${P[k] ?? ''}" ${locked ? 'disabled' : ''}><span class="fb" id="fb${pn}-${k}"></span></label>`;
+  RES_FIELDS.forEach(([k, lab]) => { h += `<label class="f">${lab}${k === 'gcrit' || k === 'gexp' ? '' : ' (' + unit + ')'}<input class="num" data-k="${k}" ${pn === 1 && k !== 'gcrit' && k !== 'gexp' ? 'data-sci="1" inputmode="decimal"' : ''} value="${P[k] ?? ''}" ${locked ? 'disabled' : ''}><span class="fb" id="fb${pn}-${k}"></span></label>`;
     if (k === 'gexp') h += `<label class="f">Outlier decision<select data-k="decision" ${locked ? 'disabled' : ''}><option value="">choose</option><option value="reject" ${P.decision === 'reject' ? 'selected' : ''}>Rejected</option><option value="accept" ${P.decision === 'accept' ? 'selected' : ''}>Accepted (kept)</option></select><span class="fb" id="fb${pn}-decision"></span></label>`; });
   h += `</div><p class="small muted">Report your final answer as average ± s: round s to 1 significant figure and the average to the same decimal place (enter unrounded values above if you like; both are accepted).</p><div class="row">`;
   if (resPractice) h += `<button class="btn primary" data-check="${pn}">Check my math</button>`;
   else if (!locked) h += `<button class="btn primary" data-submit="${pn}">Submit Part ${pn === 1 ? 'I' : 'II'}</button><span class="small muted">You cannot change it after you submit.</span>`;
   h += `<button class="btn hint" data-rhint="${pn}">💡 Formula help</button></div><div id="rh${pn}" class="obs hide"></div>`;
   box.innerHTML = h;
+  wireSci(box);
   box.querySelectorAll('input[data-t]').forEach(inp => inp.oninput = () => { const i = +inp.dataset.t; (P.trials[i] = P.trials[i] || {})[inp.dataset.f] = numOrNull(inp.value); save(); });
   box.querySelectorAll('[data-k]').forEach(inp => inp.oninput = inp.onchange = () => { P[inp.dataset.k] = inp.dataset.k === 'decision' ? inp.value : numOrNull(inp.value); save(); });
   box.querySelectorAll('[data-use]').forEach(cb => cb.onchange = () => { const i = +cb.dataset.use; P.used = cb.checked ? [...new Set([...P.used, i])].sort((a, b) => a - b) : P.used.filter(x => x !== i); save(); });
@@ -943,7 +949,21 @@ function renderPart(pn){ const box = $('#res' + pn), list = partTrials(pn), P = 
     '<b>Molarity:</b> mol Na₂C₂O₄ = mass ÷ 133.998 g/mol → mol MnO₄⁻ = mol C₂O₄²⁻ × 2/5 → M = mol MnO₄⁻ ÷ (net volume in L).<br><b>Grubbs:</b> G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s, using the average and s of <i>all</i> trials. The suspect is the value farthest from the average. Round G<sub>exp</sub> to 3 decimals; reject if G<sub>exp</sub> &gt; G<sub>crit</sub> (4 values 1.463, 5: 1.672, 6: 1.822, 7: 1.938, 8: 2.032). If rejected, recalculate the average and s without it.'
     : '<b>% Na₂C₂O₄:</b> mol MnO₄⁻ = M × net volume (L) → mol C₂O₄²⁻ = mol MnO₄⁻ × 5/2 → mass Na₂C₂O₄ = mol × 133.998 g/mol → % = mass Na₂C₂O₄ ÷ sample mass × 100.<br>Use your Part I final average molarity with all its digits. Grubbs works the same way as in Part I.'; };
 }
-const numOrNull = v => { v = String(v).trim().replace(/×10\^?/i, 'e'); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : v; };
+/* scientific-notation helper (×10ⁿ / ± buttons + live preview), same as the make-up labs */
+const sciParts = raw => { const s = String(raw ?? "").trim().replace(/[−–]/g, "-").replace(/\s+/g, ""); const m = s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/); return m && m[1] !== "" ? {m: m[1], e: m[2]} : null; };
+const supE = e => String(e).replace(/^\+/, "").replace("-", "−");
+function sciPreview(raw){ const p = sciParts(raw); if (!p) return ""; return `${esc(p.m)} × 10<sup>${esc(supE(p.e)) || "□"}</sup><small>${p.e && p.e !== "-" ? "= " + esc(String(+(p.m + "e" + p.e.replace(/^\+/, "")))) : "Now type the exponent."}</small>`; }
+function wireSci(root){ root.querySelectorAll("input[data-sci]:not(:disabled)").forEach(el => { if (el.previousElementSibling && el.previousElementSibling.classList.contains("sci")) return;
+  const row = document.createElement("div"); row.className = "sci";
+  row.innerHTML = `<button type="button" class="scib" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" aria-label="Change the sign">±</button><span class="sciprev" aria-live="polite">${sciPreview(el.value)}</span>`;
+  el.before(row); const [bx, bs] = row.querySelectorAll("button"), prev = row.querySelector(".sciprev");
+  const put = v => { el.value = v; el.dispatchEvent(new Event("input", {bubbles: true})); el.focus(); try { el.setSelectionRange(v.length, v.length); } catch (_) {} };
+  [bx, bs].forEach(b => { b.addEventListener("pointerdown", e => e.preventDefault()); b.addEventListener("mousedown", e => e.preventDefault()); b.addEventListener("click", e => e.preventDefault()); });
+  bx.onclick = e => { e.preventDefault(); const v = el.value.trim().replace(/[−–]/g, "-"); put(sciParts(v) ? v : v + "×10^"); };
+  bs.onclick = e => { e.preventDefault(); let v = el.value.trim().replace(/[−–]/g, "-"); const p = sciParts(v);
+    if (p) { const tail = v.length - p.e.length; v = v.slice(0, tail) + (p.e.startsWith("-") ? p.e.slice(1) : "-" + p.e.replace(/^\+/, "")); } else v = v.startsWith("-") ? v.slice(1) : "-" + v; put(v); };
+  el.addEventListener("input", () => { prev.innerHTML = sciPreview(el.value); }); }); }
+const numOrNull = v => { v = String(v).trim().replace(/[−–]/g, '-').replace(/(?:×|x|X|\*)10\^?\(?([-+]?\d+)\)?$/, 'e$1').replace(/(?:×|x|X|\*)10\^?$/, 'e'); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : v; };
 function checkPractice(pn, P, list){ const tr = practiceTruth(); const used = P.used.filter(i => list[i] && list[i].status === 'done');
   if (used.length < 4) { alert('Choose at least 4 good trials.'); return; }
   const Mu = pn === 2 ? (+P.molarityUsed || tr.M) : null; const vals = [];
