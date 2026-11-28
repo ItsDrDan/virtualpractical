@@ -1,6 +1,6 @@
 // Offline support for the Exp 5i virtual practical. Pages load from the network when it is there (so updates show up),
 // and from this cache when it is not. Student work is saved on the device (localStorage), not here.
-const CACHE = 'vp5i-v7';
+const CACHE = 'vp5i-v8';
 const FILES = ['./', 'index.html', 'start.html', 'engine.js?v=20261127d', 'Exp5i_Makeup_Student_Packet.pdf', 'logo.png', 'favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
