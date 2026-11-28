@@ -27,7 +27,9 @@ details.how ul{margin:4px 0 6px;padding-left:20px}
 .mode:hover{border-color:rgba(0,0,0,.08)} .mode[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
 .mode .ic{font-size:26px;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
 .mode b{display:block} .mode small{color:var(--muted)}
-.mode[disabled]{opacity:.55;cursor:not-allowed}
+.mode[disabled],.mode.locked{opacity:.55;cursor:not-allowed}
+.idh{font-size:18px;margin:10px 0 0}
+#idBox{border-radius:14px}#idBox.pop{animation:idpop .9s ease}@keyframes idpop{0%{box-shadow:0 0 0 0 rgba(245,158,11,.7)}100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 input[type=text],input[type=number],input[type=email],input:not([type]),select{min-height:44px;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
@@ -132,19 +134,24 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
     <summary>How to use this lab</summary>
     <ul>
       <li>New here? Start with the <a href="start.html"><b>Start Here page</b></a>: the student packet, the order to do things, and where to upload your reports.</li>
-      <li>Type your name and the code Dr. Dan gave you. No code yet? Use <b>Practice Day</b>.</li>
+      <li>Start with <b>Practice Day</b> and the <b>Safety Check</b>. You do not need your code for those.</li>
+      <li>When you open <b>Part I</b>, the lab asks for your name, the code Dr. Dan gave you, and your college email.</li>
       <li>Pass the <b>Safety Check</b>, then do <b>Part I</b> (standardize) and <b>Part II</b> (unknown): at least 4 good trials each.</li>
       <li>Copy every reading into your paper lab notebook as you go (sign and date the pages).</li>
       <li>Do your math in <b>Results</b>, submit, then send Dr. Dan your <b>Lab Record</b>.</li>
       <li>If your code has a time limit, the clock starts when you open Part I and keeps running even if you close the page.</li>
     </ul>
   </details>
+  <div id="idBox" class="hide">
+  <h2 class="idh" id="idHead">Your name, code, and email</h2>
+  <p class="small muted" id="idHelp" style="margin:2px 0 6px">Needed for Parts I and II. Type them, then press <b>Save</b>.</p>
   <div class="row" style="margin-top:6px">
     <label class="f">Your name<input id="name" autocomplete="name" placeholder="First Last"></label>
     <label class="f">Your code<input id="code" placeholder="5I-XXXXX-XX" autocapitalize="characters" spellcheck="false"></label>
     <label class="f">Your college email<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@my.scccd.edu" spellcheck="false"></label>
     <button class="btn primary" id="saveId">Save</button>
     <span id="idMsg" class="small muted" role="status"></span>
+  </div>
   </div>
 </section>
 
@@ -155,6 +162,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   <button class="mode" data-mode="p2" style="--c:#fdf2f8"><span class="ic">🧂</span><span><b>Part II: Unknown</b><small>Your vial → % Na₂C₂O₄.</small></span></button>
   <button class="mode" data-mode="results" style="--c:#ecfdf5"><span class="ic">📋</span><span><b>Results &amp; Lab Record</b><small>Calculations, submit, record.</small></span></button>
 </nav>
+<p class="small no-print" id="modeMsg" role="status" aria-live="polite" style="margin:8px 4px 0;min-height:1.2em;scroll-margin-top:70px;font-weight:600"></p>
 
 <main id="views">
   <!-- LAB VIEW (practice, p1, p2) -->
@@ -313,27 +321,44 @@ $('#saveId').onclick = () => {
   S.name = nm; S.code = norm; if (em) S.email = em; $('#code').value = norm; log('id saved'); save();
   $('#idMsg').textContent = !norm ? 'Saved. Add your code before Part I.' : !emailOK(S.email) ? 'Saved. Add your email before Part I.' : 'Saved. Your KMnO₄ batch and unknown vial are ready.';
   refreshModes();
+  if (pendingMode && idReady()) { const pm = pendingMode; pendingMode = null; goMode(pm); }
 };
+// The name/code/email box shows only from Part I on (Practice Day and the Safety Check do not need it).
+let pendingMode = null;
+const idReady = () => { const t = truth(); return !!(S.name && t && !t.practice && emailOK(S.email)); };
+function showId(on){ $('#idBox').classList.toggle('hide', !on); }
+function askId(pm){ pendingMode = pm; showId(true); const bx = $('#idBox'); bx.classList.toggle('pop', false); void bx.offsetWidth; bx.classList.add('pop');
+  const nm = pm === 'p2' ? 'Part II' : 'Part I';
+  $('#idHelp').innerHTML = 'Before ' + nm + ': type your name, the <b>code</b> Dr. Dan gave you, and your college email, then press <b>Save</b>. ' + nm + ' opens after you save.';
+  $('#modeMsg').textContent = 'Fill in your name, code, and email above first.';
+  if (window.parent === window) bx.scrollIntoView({behavior:'smooth', block:'center'});
+  const first = !$('#name').value.trim() ? '#name' : !E.readCode($('#code').value.trim()) ? '#code' : '#email';
+  setTimeout(() => { try { $(first).focus({preventScroll:true}); } catch (e) {} }, 350); }
 
 // ------------------------------------------------------------------ modes
 function refreshModes(){
-  const t = truth() && !truth().practice;
   $$('.mode').forEach(b => {
-    const m = b.dataset.mode; let dis = false;
-    if ((m === 'p1' || m === 'p2') && (!t || !S.safety.passed || !S.name || !emailOK(S.email))) dis = true;
-    b.disabled = dis; b.setAttribute('aria-pressed', S.mode === m);
-    if (m === 'p1' || m === 'p2') b.title = dis ? (!S.name || !t ? 'Save your name and code first.' : !emailOK(S.email) ? 'Add your college email at the top and press Save. Dr. Dan gets a time stamp when you start Part I.' : 'Pass the Safety Check first.') : '';
+    const m = b.dataset.mode, lock = (m === 'p1' || m === 'p2') && !S.safety.passed;
+    b.classList.toggle('locked', lock); b.setAttribute('aria-disabled', lock ? 'true' : 'false'); b.setAttribute('aria-pressed', S.mode === m);
+    if (m === 'p1' || m === 'p2') b.title = lock ? 'Pass the Safety Check first.' : '';
   });
+  showId(['p1','p2','results'].includes(S.mode) || !!pendingMode);
 }
-$$('.mode').forEach(b => b.onclick = () => { if (b.disabled) { $('#idMsg').textContent = b.title; return; }
-  const gc = S.graded.cur, pm = b.dataset.mode;
+$$('.mode').forEach(b => b.onclick = () => goMode(b.dataset.mode));
+function goMode(pm){
+  $('#modeMsg').textContent = '';
+  if (pm === 'p1' || pm === 'p2') {
+    if (!S.safety.passed) { pendingMode = null; setMode('safety'); $('#modeMsg').textContent = '🥽 Pass the Safety Check first. Then Part I opens.'; if (window.parent === window) $('#modeMsg').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if (!idReady()) { askId(pm); return; }
+  } else pendingMode = null;
+  const gc = S.graded.cur;
   if ((S.mode === 'p1' || S.mode === 'p2') && (pm === 'p1' || pm === 'p2') && pm !== S.mode && gc && gc.initial != null && gc.final == null) {
     if (!confirm('You are in the middle of a titration. Switching parts throws this trial out (the buret will be used for other trials, so its readings would no longer match). Switch anyway?')) return;
     saveTrial('discarded', 'left mid-titration to switch parts'); }
-  if ((b.dataset.mode === 'p1' || b.dataset.mode === 'p2') && !S.gradedStartAt) {
+  if ((pm === 'p1' || pm === 'p2') && !S.gradedStartAt) {
     const L = limitMin(); if (L && !confirm('Your time limit is ' + L + ' minutes for Parts I and II, including Results. The clock starts now and keeps running even if you close the page.\n\nOnly start Part I in Dr. Dan\'s office hours. If you are practicing at home, press Cancel and use Practice Day.\n\nStart now?')) return;
     S.gradedStartAt = Date.now(); S.startPing = {at: S.gradedStartAt, sent: null, tries: 0}; log('graded clock started' + (L ? ' (limit ' + L + ' min)' : '')); save(); sendStartPing(); }
-  setMode(b.dataset.mode); });
+  setMode(pm); }
 function setMode(m){
   stopStream();
   S.mode = m; save(); refreshModes();
@@ -877,7 +902,7 @@ function renderSafety(){ const box = $('#safetyQs'); box.innerHTML = '';
   $$('#safetyQs .opt').forEach(b => b.onclick = () => { const qi = +b.dataset.q, i = +b.dataset.i, it = SAFETY[qi]; S.safety.attempts++;
     const fb = $('#sf' + qi); if (i === it.a) { b.classList.add('right'); fb.className = 'fb ok'; fb.textContent = '✓ ' + it.why[i]; safeAns[qi] = true; $$(`#safetyQs .opt[data-q="${qi}"]`).forEach(x => x.disabled = true); }
     else { b.classList.add('wrong'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = '✗ ' + it.why[i] + ' Try again.'; S.safety.wrong++; }
-    if (SAFETY.every((_, k) => safeAns[k])) { S.safety.passed = true; $('#safetyMsg').innerHTML = '<b>Safety Check passed.</b> Part I is unlocked.'; log('safety passed'); refreshModes(); }
+    if (SAFETY.every((_, k) => safeAns[k])) { S.safety.passed = true; $('#safetyMsg').innerHTML = '<b>Safety Check passed.</b> Part I is unlocked. When you open it, the lab asks for your name, code, and email.'; log('safety passed'); refreshModes(); }
     save(); });
   if (S.safety.passed) $('#safetyMsg').innerHTML = 'You already passed. You can review the questions any time.'; }
 
