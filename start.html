@@ -41,6 +41,12 @@ textarea{min-height:70px;width:100%}
 progress{width:100%;height:12px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:6px 4px}th{color:var(--muted);font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eqin{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys button{min-height:44px;min-width:48px;border:1.5px solid #c7d2fe;background:#fff;color:#1e3a8a;border-radius:12px;padding:4px 10px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.eqout{font-family:"Times New Roman",Times,serif;font-size:22px;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fafafa;overflow-wrap:anywhere}
+.eqout sub,.eqout sup{font-size:.68em}
+.eqhelp td,.eqhelp th{font-size:14px}.eqhelp code{background:#f1f5f9;border-radius:6px;padding:1px 5px}
 @media (max-width:600px){.step{grid-template-columns:1fr}.logo{width:64px;height:64px}}
 </style>
 </head>
@@ -66,7 +72,8 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
     <div class="num" style="background:#f59e0b" aria-hidden="true">1</div>
     <div><h2 id="h1s">Pre-lab report <span class="pts">15 points</span></h2>
       <p><b>On your own.</b> Do Part A of the packet (purpose, introduction, safety, chemicals, procedure flowchart, sample calculations).</p>
-      <p><b>Upload it below before your office-hours session.</b></p></div>
+      <p><b>Upload it below before your office-hours session.</b></p>
+      <p class="small">Writing equations? Use the <a href="#eqHelper">Equation helper</a> below to get subscripts, charges, and arrows right, then paste.</p></div>
   </section>
   <section class="step" aria-labelledby="h2s">
     <div class="num" style="background:#7c3aed" aria-hidden="true">2</div>
@@ -84,6 +91,38 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
       <p><b>On your own, after the lab.</b> Do Part C of the packet: your notebook pages, results table, calculations, accuracy and precision, error analysis, and questions. <b>Upload it below.</b></p></div>
   </section>
 </div>
+
+<section class="card" aria-labelledby="hEq" id="eqHelper">
+  <h2 id="hEq">⚗️ Equation helper</h2>
+  <p class="small muted">Type an equation the quick way and it turns into a real chemical equation with subscripts, charges, and an arrow. Then press <b>Copy</b> and paste it into Word or Google Docs. Nothing here is sent anywhere.</p>
+  <label class="f">Type your equation<input id="eqIn" class="eqin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Fe^3+ + 3 OH- -> Fe(OH)3(s)" aria-describedby="eqTips"></label>
+  <div class="keys" role="group" aria-label="Insert symbols">
+    <button type="button" data-k=" -> " aria-label="Insert reaction arrow">→</button>
+    <button type="button" data-k=" <=> " aria-label="Insert equilibrium arrow">⇌</button>
+    <button type="button" data-k=" + " aria-label="Insert plus sign between species">+</button>
+    <button type="button" data-k="^" aria-label="Start a charge">charge ^</button>
+    <button type="button" data-k=" e-" aria-label="Insert an electron">e⁻</button>
+    <button type="button" data-k="(aq)">(aq)</button>
+    <button type="button" data-k="(s)">(s)</button>
+    <button type="button" data-k="(l)">(l)</button>
+    <button type="button" data-k="(g)">(g)</button>
+    <button type="button" data-k="BACK" aria-label="Delete the last character">⌫</button>
+    <button type="button" data-k="CLEAR" aria-label="Clear the equation">Clear</button>
+  </div>
+  <div class="eqout" id="eqOut" aria-live="polite" aria-label="Your equation, formatted"><span class="muted small">Your equation shows up here.</span></div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="eqCopy" type="button">📋 Copy</button><span class="small" id="eqMsg" role="status"></span></div>
+  <details style="margin-top:10px" id="eqTips"><summary class="small" style="cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center">How to type it</summary>
+    <table class="eqhelp"><tr><th>You type</th><th>You get</th><th>Rule</th></tr>
+      <tr><td><code>H2O</code></td><td>H₂O</td><td>A number right after a letter or ) is a subscript.</td></tr>
+      <tr><td><code>3 H2O</code></td><td>3 H₂O</td><td>A number at the start, with a space after it, is a coefficient.</td></tr>
+      <tr><td><code>Na+</code> <code>Cl-</code></td><td>Na⁺ Cl⁻</td><td>+ or − touching the formula is a charge.</td></tr>
+      <tr><td><code>Fe^3+</code> <code>SO4^2-</code></td><td>Fe³⁺ SO₄²⁻</td><td>Use ^ for charges with a number.</td></tr>
+      <tr><td><code>-&gt;</code> <code>&lt;=&gt;</code></td><td>→ ⇌</td><td>Arrows. Put spaces around + signs between species.</td></tr>
+      <tr><td><code>e-</code></td><td>e⁻</td><td>An electron, for half-reactions.</td></tr>
+    </table>
+    <p class="small muted">In Word you can also use <b>Insert → Equation</b>, or the x₂ and x² buttons on the Home tab. In Google Docs: Format → Text → Subscript or Superscript.</p>
+  </details>
+</section>
 
 <section class="card" aria-labelledby="hUp" id="upload">
   <h2 id="hUp">📤 Turn in a report</h2>
@@ -119,6 +158,61 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
 </section>
 </main>
 
+<script>
+// Equation helper: quick typing -> chemical equation with real subscripts and charges; copies as formatted text + Unicode
+(function(){
+'use strict';
+const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
+function parse(src){ // -> [{t, k:'n'|'sub'|'sup'}]
+  let s = String(src).replace(/<=+>|<-+>/g, '⇌').replace(/-+>|=+>/g, '→').replace(/[−–—]/g, '-');
+  const out = []; const add = (t, k) => { const l = out[out.length - 1]; if (l && l.k === k) l.t += t; else out.push({t, k}); };
+  let inFormula = false; // last char was part of a formula (letter, ), ], or a subscript)
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '^') { let j = i + 1, chg = ''; while (j < s.length && /[0-9]/.test(s[j])) chg += s[j++]; if (j < s.length && /[+-]/.test(s[j])) chg += s[j++];
+      if (chg) { add(chg, 'sup'); i = j - 1; inFormula = false; continue; } continue; }
+    if (/[0-9]/.test(c) && inFormula) { add(c, 'sub'); continue; }
+    if (/[+-]/.test(c) && inFormula && (i + 1 >= s.length || /[\s)\]]/.test(s[i + 1]) || s[i + 1] === '(')) { add(c, 'sup'); inFormula = false; continue; }
+    if (c === '(' && /^\((aq|s|l|g)\)/.test(s.slice(i))) { const m = s.slice(i).match(/^\((aq|s|l|g)\)/)[0]; add(m, 'n'); i += m.length - 1; inFormula = false; continue; }
+    add(c, 'n'); inFormula = /[A-Za-z)\]]/.test(c);
+  }
+  return out;
+}
+const esc = v => String(v).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const html = segs => segs.map(x => x.k === 'sub' ? '<sub>' + esc(x.t) + '</sub>' : x.k === 'sup' ? '<sup>' + esc(x.t.replace(/-/g, '−')) + '</sup>' : esc(x.t)).join('');
+const uni = segs => segs.map(x => x.k === 'sub' ? [...x.t].map(d => SUB[+d]).join('') : x.k === 'sup' ? [...x.t].map(d => SUP[d]).join('') : x.t).join('');
+const inp = document.getElementById('eqIn'), out = document.getElementById('eqOut'), msg = document.getElementById('eqMsg');
+if (!inp) return;
+const KEY = 'vp5i.eq.v1';
+function show(){ const v = inp.value; msg.textContent = '';
+  out.innerHTML = v.trim() ? html(parse(v)) : '<span class="muted small">Your equation shows up here.</span>';
+  try { localStorage.setItem(KEY, v); } catch (e) {} }
+try { inp.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+inp.addEventListener('input', show); show();
+document.querySelectorAll('#eqHelper .keys button').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.k;
+  if (k === 'CLEAR') inp.value = '';
+  else if (k === 'BACK') inp.value = inp.value.slice(0, -1);
+  else { const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + k + inp.value.slice(z); const p = a + k.length; try { inp.setSelectionRange(p, p); } catch (e) {} }
+  show(); if (!matchMedia('(pointer:coarse)').matches) inp.focus();
+}));
+document.getElementById('eqCopy').addEventListener('click', async () => {
+  const v = inp.value.trim(); if (!v) { msg.textContent = 'Type an equation first.'; return; }
+  const segs = parse(v), h = '<span style="font-family:\'Times New Roman\',serif">' + html(segs) + '</span>', t = uni(segs);
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([h], {type:'text/html'}), 'text/plain': new Blob([t], {type:'text/plain'})})]);
+    } else await navigator.clipboard.writeText(t);
+    msg.textContent = '✅ Copied. Paste it into your report.';
+  } catch (e) { // last resort: select the formatted equation so the student can copy it
+    const r = document.createRange(); r.selectNodeContents(out); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    if (ok) sel.removeAllRanges();
+    msg.textContent = ok ? '✅ Copied. Paste it into your report.' : 'Copy did not work here. The equation is selected: press Ctrl+C (or Cmd+C) to copy it.'; }
+});
+window.__eqParse = s => uni(parse(s));
+})();
+</script>
 <script>
 (function(){
 'use strict';
