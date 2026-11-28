@@ -331,7 +331,7 @@ $$('.mode').forEach(b => b.onclick = () => { if (b.disabled) { $('#idMsg').textC
     if (!confirm('You are in the middle of a titration. Switching parts throws this trial out (the buret will be used for other trials, so its readings would no longer match). Switch anyway?')) return;
     saveTrial('discarded', 'left mid-titration to switch parts'); }
   if ((b.dataset.mode === 'p1' || b.dataset.mode === 'p2') && !S.gradedStartAt) {
-    const L = limitMin(); if (L && !confirm('Your time limit is ' + L + ' minutes for Parts I and II, including Results. The clock starts now and keeps running even if you close the page. Start?')) return;
+    const L = limitMin(); if (L && !confirm('Your time limit is ' + L + ' minutes for Parts I and II, including Results. The clock starts now and keeps running even if you close the page.\n\nOnly start Part I in Dr. Dan\'s office hours. If you are practicing at home, press Cancel and use Practice Day.\n\nStart now?')) return;
     S.gradedStartAt = Date.now(); S.startPing = {at: S.gradedStartAt, sent: null, tries: 0}; log('graded clock started' + (L ? ' (limit ' + L + ' min)' : '')); save(); sendStartPing(); }
   setMode(b.dataset.mode); });
 function setMode(m){
