@@ -1,0 +1,15 @@
+{
+  "title": "Exp 5i Virtual Lab Practical",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 1A",
+  "description": "Make-up simulation and packets for the Exp 5i lab practical.",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
+  "provides": [
+    {
+      "what": "Exp 5i make-up practical engine",
+      "where": "engine.js"
+    }
+  ]
+}
