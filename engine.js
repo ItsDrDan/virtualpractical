@@ -186,7 +186,9 @@
     if (part === 1) { accErr = Math.abs(g.finalAvg - truth.M) / truth.M * 100; accScore = band(accErr, BANDS.p1); }
     else { accErr = Math.abs(g.finalAvg - truth.pct); accScore = band(accErr, BANDS.p2); }
     add('Accuracy', 12, 12 * accScore, part === 1 ? 'final ' + g.finalAvg.toFixed(6) + ' M vs true ' + truth.M + ' M: ' + accErr.toFixed(2) + ' % error' : 'final ' + g.finalAvg.toFixed(3) + ' % vs true ' + truth.pct + ' %: off by ' + accErr.toFixed(2));
-    add('Precision', 12, 12 * band(g.rsd, BANDS.prec), '%RSD ' + g.rsd.toFixed(2) + ' % (full credit at 0.8 % or less, zero at 3 %)');
+    // fewer than 2 kept trials: no spread to measure, so no precision credit (2026-12-18; the student page already needs 4 trials)
+    if (g.kept.length < 2) add('Precision', 12, 0, 'only ' + g.kept.length + ' trial used: precision needs at least 2');
+    else add('Precision', 12, 12 * band(g.rsd, BANDS.prec), '%RSD ' + g.rsd.toFixed(2) + ' % (full credit at 0.8 % or less, zero at 3 %)');
     out.stats = g; out.accErr = accErr; out.score = +out.score.toFixed(2);
     return out;
   }
